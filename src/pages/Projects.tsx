@@ -569,7 +569,7 @@ function Projects() {
     }, [goToRoom]);
 
     return (
-        <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[#140a07] font-sans text-white" style={{ overflowX: 'clip' }}>
+        <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[#140a07] text-[#f3ebe0]" style={{ overflowX: 'clip' }}>
             <div
                 className="pointer-events-none fixed inset-0 z-30"
                 style={{
@@ -582,7 +582,7 @@ function Projects() {
                     <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-[#f3ddc4] transition-colors hover:text-white">
                         <ChevronLeft className="h-5 w-5" /> Home
                     </Link>
-                    <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.28em] text-[#ffe7c6] md:text-base">
+                    <div className="flex items-center gap-2 font-display text-lg tracking-wide text-[#ffe7c6] md:text-xl">
                         <Telescope className="h-4 w-4" /> Space Museum
                     </div>
                     <span className="hidden w-[88px] text-right text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d7ae84] sm:block">
@@ -632,7 +632,7 @@ function Projects() {
                                                         <div className="inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-[#ffe1b7]">
                                                             <Newspaper className="h-4 w-4" /> Gallery Wing
                                                         </div>
-                                                        <h1 className="mx-auto max-w-4xl text-[1.45rem] font-black leading-[1.12] tracking-tight text-white sm:text-[1.85rem] md:text-4xl lg:text-[2.75rem]">
+                                                        <h1 className="mx-auto max-w-4xl font-display text-[1.45rem] font-normal leading-[1.12] tracking-tight text-white sm:text-[1.85rem] md:text-4xl lg:text-[2.75rem]">
                                                             A 3D space museum that reveals my work one hanging card at a time.
                                                         </h1>
                                                         <p className="mx-auto max-w-2xl text-[13px] leading-relaxed text-[#f0d0ab] md:text-base">

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { HAPTIC, useScrollBeats } from '../lib/haptics';
 
 export const RocketLaunch: React.FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -16,6 +17,12 @@ export const RocketLaunch: React.FC = () => {
         damping: 20,
         restDelta: 0.001
     });
+
+    useScrollBeats(scrollYProgress, [
+        { at: 0.22, pattern: HAPTIC.tick },
+        { at: 0.32, pattern: HAPTIC.ignition },
+        { at: 0.5, pattern: HAPTIC.rumble }
+    ]);
 
     // We will break the scroll range (0 to 1) into distinct cinematic phases:
     // 0.00 - 0.20 : Pan down the massive rocket (Camera moves up, so rocket moves down visually)
