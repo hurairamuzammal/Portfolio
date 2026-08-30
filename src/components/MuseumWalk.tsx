@@ -81,9 +81,9 @@ function WallFrame({
                 rel="noreferrer"
                 className="block border border-[#c9a36a]/35 bg-[#f4ead4] p-6 text-[#2c1810]"
             >
-                <p className="font-label text-[10px] tracking-[0.28em] text-[#7a4e24]">{project.catalog}</p>
-                <h3 className="mt-3 font-display text-3xl">{project.title}</h3>
-                <p className="mt-3 font-serif text-base leading-relaxed">{project.description}</p>
+                <p className="font-hud text-[10px] tracking-[0.22em] text-[#7a4e24]">{project.catalog}</p>
+                <h3 className="mt-3 font-plaque text-3xl">{project.title}</h3>
+                <p className="mt-3 font-sans text-base leading-relaxed">{project.description}</p>
             </a>
         );
     }
@@ -107,12 +107,12 @@ function WallFrame({
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.28),transparent_28%),repeating-linear-gradient(0deg,transparent,transparent_27px,rgba(90,50,20,0.04)_28px)]" />
                 <div className="relative grid gap-5 p-6 md:p-8">
                     <div className="flex items-center justify-between gap-3">
-                        <span className="font-label text-[9px] tracking-[0.34em] text-[#7a4e24]">{project.catalog}</span>
-                        <span className="rounded-sm border border-[#7a4e24]/25 px-2 py-1 font-label text-[9px] tracking-[0.22em] text-[#5c3516]">{project.language}</span>
+                        <span className="font-hud text-[10px] tracking-[0.22em] text-[#7a4e24]">{project.catalog}</span>
+                        <span className="rounded-sm border border-[#7a4e24]/25 px-2 py-1 font-hud text-[10px] tracking-[0.16em] text-[#5c3516]">{project.language}</span>
                     </div>
-                    <h3 className="font-display text-[2rem] leading-[1.05] text-[#24140c] md:text-[2.55rem]">{project.title}</h3>
-                    <p className="max-w-[36ch] font-serif text-[1.05rem] leading-relaxed text-[#4a2f1c]">{project.description}</p>
-                    <div className="flex items-center gap-2 pt-1 font-label text-[10px] tracking-[0.22em] text-[#6a4018]">
+                    <h3 className="font-plaque text-[2rem] leading-[1.05] text-[#24140c] md:text-[2.55rem]">{project.title}</h3>
+                    <p className="max-w-[36ch] font-sans text-[1.05rem] leading-relaxed text-[#4a2f1c]">{project.description}</p>
+                    <div className="flex items-center gap-2 pt-1 font-hud text-[11px] tracking-[0.16em] text-[#6a4018]">
                         <Github className="h-3.5 w-3.5" />
                         Open plate
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -163,12 +163,12 @@ export function MuseumWalk() {
         return (
             <section id="projects" className="relative bg-[#140c08] px-6 py-24">
                 <div className="mx-auto flex max-w-3xl flex-col gap-8">
-                    <p className="font-label text-[10px] tracking-[0.34em] text-[#e6c98a]">Observatory gallery</p>
-                    <h2 className="font-display text-4xl text-[#f4ead4]">Projects hung on the hall wall.</h2>
+                    <p className="font-hud text-[12px] tracking-[0.28em] text-[#e6c98a]">Observatory gallery</p>
+                    <h2 className="font-future text-4xl uppercase text-[#f4ead4]">Projects hung on the hall wall.</h2>
                     {WALL_PROJECTS.map((project, index) => (
                         <WallFrame key={project.catalog} project={project} index={index} camZ={camZ} reduced />
                     ))}
-                    <Link to="/projects" className="font-label text-[11px] tracking-[0.28em] text-[#e6c98a]">
+                    <Link to="/projects" className="font-hud text-[12px] tracking-[0.22em] text-[#e6c98a]">
                         Enter the full space museum →
                     </Link>
                 </div>
@@ -208,11 +208,11 @@ export function MuseumWalk() {
                 <div className="museum-grain" />
 
                 <motion.div style={{ opacity: introOpacity }} className="absolute left-6 top-24 z-20 md:left-10">
-                    <p className="font-label text-[10px] tracking-[0.38em] text-[#e6c98a]">Observatory gallery</p>
-                    <h2 className="mt-3 max-w-xl font-display text-3xl leading-tight text-[#f7ead3] md:text-5xl">
+                    <p className="font-hud text-[12px] tracking-[0.28em] text-[#e6c98a]">Observatory gallery</p>
+                    <h2 className="mt-3 max-w-xl font-future text-3xl uppercase leading-tight text-[#f7ead3] md:text-5xl">
                         Walk the hall. The camera leans into each hanging plate.
                     </h2>
-                    <p className="mt-4 max-w-md font-serif text-lg text-[#e2c8a4]">
+                    <p className="mt-4 max-w-md font-sans text-lg text-[#e2c8a4]">
                         Scroll to dolly forward. Frames start on the walls, then square up as you arrive.
                     </p>
                 </motion.div>
@@ -221,7 +221,7 @@ export function MuseumWalk() {
                     <p className="font-mono text-sm tracking-[0.2em] text-[#e6c98a]">
                         {String(frame + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
                     </p>
-                    <p className="mt-2 font-label text-[10px] tracking-[0.28em] text-[#cbb089]">Frame {WALL_PROJECTS[frame]?.catalog}</p>
+                    <p className="mt-2 font-hud text-[12px] tracking-[0.18em] text-[#cbb089]">Frame {WALL_PROJECTS[frame]?.catalog}</p>
                 </div>
 
                 <motion.div
@@ -249,7 +249,7 @@ export function MuseumWalk() {
                     </div>
                     <Link
                         to="/projects"
-                        className="font-label text-[10px] tracking-[0.28em] text-[#e6c98a] transition-colors hover:text-white"
+                        className="font-hud text-[12px] tracking-[0.22em] text-[#e6c98a] transition-colors hover:text-white"
                     >
                         Full space museum →
                     </Link>

@@ -11,6 +11,7 @@ import { RocketLaunch } from '../components/RocketLaunch';
 import { MuseumWalk } from '../components/MuseumWalk';
 import { BlackHoleCrossing } from '../components/BlackHoleCrossing';
 import { StationEVA } from '../components/StationEVA';
+import { MissionLog } from '../components/MissionLog';
 
 const AnimatedClock = () => {
     const [time, setTime] = useState(new Date());
@@ -34,15 +35,6 @@ const AnimatedClock = () => {
         </div>
     );
 };
-
-const LINKEDIN_PROJECTS = [
-    {
-        name: "Application Developer Intern",
-        description: "Developed multiple Flutter applications.",
-        role: "KaiRiz Cybersecurity",
-        date: "2024"
-    }
-];
 
 const CERTIFICATES_DATA = [
     {
@@ -108,14 +100,14 @@ function Home() {
 
             <nav className="fixed top-5 z-50 w-full px-5">
                 <div className="mx-auto flex max-w-6xl items-center justify-between border border-[#c9a36a]/20 bg-[#07090f]/70 px-6 py-3 backdrop-blur-xl">
-                    <div className="font-display text-lg tracking-wide text-[#f4ead4] md:text-xl">
+                    <div className="font-future text-lg tracking-wide text-[#f4ead4] md:text-xl">
                         Muhammad Abu Huraira
                     </div>
                     <div className="hidden items-center gap-7 md:flex">
-                        <a href="#about" className="font-label text-[10px] tracking-[0.22em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">About</a>
-                        <a href="#projects" className="font-label text-[10px] tracking-[0.22em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">Gallery</a>
-                        <a href="#experience" className="font-label text-[10px] tracking-[0.22em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">Log</a>
-                        <a href="#contact" className="font-label text-[10px] tracking-[0.22em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">Contact</a>
+                        <a href="#about" className="font-hud text-[12px] tracking-[0.18em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">About</a>
+                        <a href="#projects" className="font-hud text-[12px] tracking-[0.18em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">Gallery</a>
+                        <a href="#experience" className="font-hud text-[12px] tracking-[0.18em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">Log</a>
+                        <a href="#contact" className="font-hud text-[12px] tracking-[0.18em] text-[#cbb089] transition-colors hover:text-[#f4ead4]">Contact</a>
                     </div>
                 </div>
             </nav>
@@ -129,12 +121,12 @@ function Home() {
                     id="about"
                 >
                     <div className="flex flex-1 flex-col items-start gap-8">
-                        <div className="inline-flex items-center gap-2.5 border border-[#9dcfb2]/30 px-4 py-1.5 font-label text-[10px] tracking-[0.28em] text-[#9dcfb2]">
+                        <div className="inline-flex items-center gap-2.5 border border-[#9dcfb2]/30 px-4 py-1.5 font-hud text-[12px] tracking-[0.22em] text-[#9dcfb2]">
                             <span className="h-1.5 w-1.5 rounded-full bg-[#9dcfb2]" />
                             Open for new projects
                         </div>
 
-                        <h1 className="max-w-3xl font-display leading-[1.08]">
+                        <h1 className="max-w-3xl font-future leading-[1.08]">
                             <span className="mb-3 block text-3xl text-[#f4ead4]/70 sm:text-4xl lg:text-5xl">Hello. I am</span>
                             <TypeAnimation
                                 sequence={[
@@ -145,17 +137,17 @@ function Home() {
                                 ]}
                                 wrapper="span"
                                 speed={50}
-                                className="block font-display text-[1.7rem] leading-[1.12] text-[#7ec8e3] break-words sm:text-4xl lg:text-[3.5rem]"
+                                className="block font-future text-[1.7rem] leading-[1.12] text-[#7ec8e3] break-words sm:text-4xl lg:text-[3.5rem]"
                                 repeat={Infinity}
                             />
                         </h1>
 
-                        <p className="mt-1 max-w-2xl font-serif text-xl leading-relaxed text-[#cbb089]">
+                        <p className="mt-1 max-w-2xl font-sans text-xl leading-relaxed text-[#cbb089]">
                             High-performance work with custom AI inside, and mobile surfaces that feel native rather than bolted on.
                         </p>
 
                         <div className="mt-2 flex items-center gap-5">
-                            <a href="#projects" className="inline-flex items-center gap-2 border border-[#c9a36a] bg-[#c9a36a] px-7 py-3 font-label text-[11px] tracking-[0.2em] text-[#1a100c] transition-colors hover:bg-transparent hover:text-[#e6c98a]">
+                            <a href="#projects" className="inline-flex items-center gap-2 border border-[#c9a36a] bg-[#c9a36a] px-7 py-3 font-hud text-[12px] tracking-[0.16em] text-[#1a100c] transition-colors hover:bg-transparent hover:text-[#e6c98a]">
                                 Enter the gallery <ChevronRight className="h-4 w-4" />
                             </a>
                             <a href="mailto:huraira.eqeel@gmail.com" className="text-[#cbb089] transition-colors hover:text-[#7ec8e3]">
@@ -215,10 +207,10 @@ function Home() {
 
             <section className="relative z-10 flex min-h-[80vh] flex-col items-center justify-center bg-gradient-to-b from-black via-[#140c08] to-[#110b08] px-6 py-32 text-center">
                 <p className="font-hud text-[11px] tracking-[0.4em] text-[#e6c98a]">Hatch open · gallery air</p>
-                <h2 className="mt-6 max-w-3xl font-display text-4xl leading-tight text-[#f4ead4] md:text-6xl">
+                <h2 className="mt-6 max-w-3xl font-future text-4xl uppercase leading-tight text-[#f4ead4] md:text-6xl">
                     The sky stays outside. The work hangs in here.
                 </h2>
-                <p className="mt-6 max-w-xl font-serif text-xl leading-relaxed text-[#cbb089]">
+                <p className="mt-6 max-w-xl font-sans text-xl leading-relaxed text-[#cbb089]">
                     You left the pad, skimmed a photon ring, and drifted a truss. Now the camera walks the hall.
                 </p>
             </section>
@@ -228,60 +220,46 @@ function Home() {
             <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-32 px-6 py-28 lg:px-12">
                 <section id="tech-stack" className="scroll-mt-32 w-full border border-[#c9a36a]/15 bg-[#07090f]/40 p-8 md:p-12 lg:p-16">
                     <div className="mb-14 flex flex-col items-center gap-4 text-center">
-                        <p className="font-label text-[10px] tracking-[0.34em] text-[#e6c98a]">Instrument rack</p>
-                        <h2 className="font-display text-4xl text-[#f4ead4] md:text-5xl">Tools & technologies</h2>
-                        <p className="max-w-2xl font-serif text-lg text-[#cbb089]">
+                        <p className="font-hud text-[12px] tracking-[0.28em] text-[#7ec8e3]">Instrument rack</p>
+                        <h2 className="font-future text-4xl uppercase text-[#f4ead4] md:text-5xl">Tools & technologies</h2>
+                        <p className="max-w-2xl font-sans text-lg text-[#cbb089]">
                             The instruments used to build the plates in the hall.
                         </p>
                     </div>
                     <div className="flex flex-wrap justify-center gap-4 pt-2 md:gap-5">
-                        {TECH_LOGOS.map((tech) => (
-                            <div
+                        {TECH_LOGOS.map((tech, i) => (
+                            <motion.div
                                 key={tech.name}
-                                className="group flex h-28 w-28 flex-col items-center justify-center gap-3 border border-[#c9a36a]/15 bg-[#0b0d12] transition-colors hover:border-[#c9a36a]/45 md:h-32 md:w-32"
+                                initial={{ opacity: 0, y: 18, scale: 0.92 }}
+                                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: i * 0.03 }}
+                                whileHover={{ y: -6, borderColor: 'rgba(126,200,227,0.45)' }}
+                                className="group flex h-28 w-28 flex-col items-center justify-center gap-3 border border-[#c9a36a]/15 bg-[#0b0d12] md:h-32 md:w-32"
                             >
                                 <tech.Icon className={`h-9 w-9 md:h-10 md:w-10 ${tech.color}`} />
-                                <span className="font-label text-[9px] tracking-[0.16em] text-[#cbb089] group-hover:text-[#f4ead4]">
+                                <span className="font-hud text-[11px] tracking-[0.12em] text-[#cbb089] group-hover:text-[#f4ead4]">
                                     {tech.name}
                                 </span>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 </section>
 
                 <section className="flex flex-col gap-24">
-                    <div id="experience" className="scroll-mt-32 w-full border border-[#c9a36a]/15 bg-[#07090f]/40 p-8 md:p-12 lg:p-16">
-                        <p className="font-label text-[10px] tracking-[0.34em] text-[#e6c98a]">Observation log</p>
-                        <h2 className="mt-4 font-display text-4xl text-[#f4ead4] md:text-5xl">Experience</h2>
-                        <div className="mt-12 flex flex-col">
-                            {LINKEDIN_PROJECTS.map((exp) => (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 16 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    key={exp.name}
-                                    className="border-t border-[#c9a36a]/20 py-10"
-                                >
-                                    <div className="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-                                        <h3 className="font-display text-3xl text-[#f4ead4]">{exp.name}</h3>
-                                        <span className="font-mono text-sm tracking-[0.18em] text-[#cbb089]">{exp.date}</span>
-                                    </div>
-                                    <h4 className="mb-5 font-serif text-lg text-[#7ec8e3]">{exp.role}</h4>
-                                    <p className="font-serif text-lg leading-relaxed text-[#cbb089]">{exp.description}</p>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </div>
+                    <MissionLog />
 
                     <div id="certificates" className="scroll-mt-32 w-full border border-[#c9a36a]/15 bg-[#07090f]/40 p-8 md:p-12 lg:p-16">
-                        <p className="font-label text-[10px] tracking-[0.34em] text-[#e6c98a]">Papers</p>
-                        <h2 className="mt-4 font-display text-4xl text-[#f4ead4] md:text-5xl">Certifications</h2>
+                        <p className="font-hud text-[12px] tracking-[0.28em] text-[#7ec8e3]">Flight papers</p>
+                        <h2 className="mt-3 font-future text-4xl uppercase text-[#f4ead4] md:text-5xl">Certifications</h2>
                         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
                             {CERTIFICATES_DATA.map((cert) => (
                                 <motion.div
-                                    initial={{ opacity: 0, y: 16 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
+                                    initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+                                    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                                     viewport={{ once: true }}
+                                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                                    whileHover={{ y: -4 }}
                                     key={cert.title}
                                     className={`flex items-start gap-5 border ${cert.border} bg-[#0b0d12]/70 p-7`}
                                 >
@@ -289,9 +267,9 @@ function Home() {
                                         <cert.icon className="h-7 w-7" />
                                     </div>
                                     <div className="flex flex-col gap-1">
-                                        <h3 className="font-display text-2xl text-[#f4ead4]">{cert.title}</h3>
-                                        <span className="font-serif text-[#cbb089]">{cert.issuer}</span>
-                                        <span className="mt-2 font-mono text-xs tracking-[0.2em] text-[#8d6e4a]">{cert.date}</span>
+                                        <h3 className="font-future text-xl uppercase text-[#f4ead4] md:text-2xl">{cert.title}</h3>
+                                        <span className="font-sans text-[#cbb089]">{cert.issuer}</span>
+                                        <span className="mt-2 font-hud text-xs tracking-[0.18em] text-[#8d6e4a]">{cert.date}</span>
                                     </div>
                                 </motion.div>
                             ))}
@@ -299,23 +277,25 @@ function Home() {
                     </div>
 
                     <div id="resources" className="scroll-mt-32 w-full border border-[#c9a36a]/15 bg-[#07090f]/40 p-8 md:p-12 lg:p-16">
-                        <p className="font-label text-[10px] tracking-[0.34em] text-[#e6c98a]">Drawer</p>
-                        <h2 className="mt-4 font-display text-4xl text-[#f4ead4] md:text-5xl">Resources</h2>
+                        <p className="font-hud text-[12px] tracking-[0.28em] text-[#7ec8e3]">Cargo drawer</p>
+                        <h2 className="mt-3 font-future text-4xl uppercase text-[#f4ead4] md:text-5xl">Resources</h2>
                         <div className="mt-12 flex flex-col gap-5 md:flex-row">
                             <motion.a
                                 href="/cricket_world.pdf"
                                 target="_blank"
-                                initial={{ opacity: 0, y: 16 }}
-                                whileInView={{ opacity: 1, y: 0 }}
+                                initial={{ opacity: 0, x: -16 }}
+                                whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
-                                className="flex items-center gap-6 border border-[#c9a36a]/20 bg-[#0b0d12]/80 p-7 transition-colors hover:border-[#c9a36a]/50"
+                                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                                whileHover={{ x: 6 }}
+                                className="flex items-center gap-6 border border-[#7ec8e3]/20 bg-[#0b0d12]/80 p-7"
                             >
                                 <div className="flex h-14 w-14 items-center justify-center border border-[#c9a36a]/20 text-[#e6c98a]">
                                     <Code2 className="h-7 w-7" />
                                 </div>
                                 <div className="flex-1">
-                                    <h3 className="font-display text-2xl text-[#f4ead4]">Resume profile</h3>
-                                    <p className="font-label text-[10px] tracking-[0.18em] text-[#cbb089]">PDF · 1.4MB</p>
+                                    <h3 className="font-future text-2xl uppercase text-[#f4ead4]">Resume profile</h3>
+                                    <p className="font-hud text-[12px] tracking-[0.16em] text-[#cbb089]">PDF · 1.4MB</p>
                                 </div>
                                 <Download className="h-5 w-5 text-[#8d6e4a]" />
                             </motion.a>
@@ -323,17 +303,19 @@ function Home() {
                             <motion.a
                                 href="/Notlyfe Posters-1 conv 3_compressed.pdf"
                                 target="_blank"
-                                initial={{ opacity: 0, y: 16 }}
-                                whileInView={{ opacity: 1, y: 0 }}
+                                initial={{ opacity: 0, x: -16 }}
+                                whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
-                                className="flex items-center gap-6 border border-[#c9a36a]/20 bg-[#0b0d12]/80 p-7 transition-colors hover:border-[#c9a36a]/50"
+                                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                                whileHover={{ x: 6 }}
+                                className="flex items-center gap-6 border border-[#7ec8e3]/20 bg-[#0b0d12]/80 p-7"
                             >
                                 <div className="flex h-14 w-14 items-center justify-center border border-[#c9a36a]/20 text-[#7ec8e3]">
                                     <Monitor className="h-7 w-7" />
                                 </div>
                                 <div className="flex-1">
-                                    <h3 className="font-display text-2xl text-[#f4ead4]">NotLyfe posters</h3>
-                                    <p className="font-label text-[10px] tracking-[0.18em] text-[#cbb089]">PDF · 835KB</p>
+                                    <h3 className="font-future text-2xl uppercase text-[#f4ead4]">NotLyfe posters</h3>
+                                    <p className="font-hud text-[12px] tracking-[0.16em] text-[#cbb089]">PDF · 835KB</p>
                                 </div>
                                 <Download className="h-5 w-5 text-[#8d6e4a]" />
                             </motion.a>
@@ -346,26 +328,26 @@ function Home() {
                 <div className="mx-auto flex max-w-6xl flex-col gap-12">
                     <div className="flex flex-col items-start justify-between gap-10 md:flex-row">
                         <div className="flex max-w-sm flex-col gap-4">
-                            <span className="font-display text-4xl text-[#f4ead4]">Muhammad Abu Huraira.</span>
-                            <p className="font-serif leading-relaxed text-[#cbb089]">
+                            <span className="font-future text-4xl uppercase text-[#f4ead4]">Muhammad Abu Huraira.</span>
+                            <p className="font-sans leading-relaxed text-[#cbb089]">
                                 Intelligent work, quiet interfaces, and a long walk through the hall where the projects hang.
                             </p>
                         </div>
 
                         <div className="flex flex-col gap-12 sm:flex-row sm:gap-24 md:text-right">
                             <div className="flex flex-col gap-4">
-                                <h4 className="mb-1 font-label text-[10px] tracking-[0.28em] text-[#e6c98a]">Get in touch</h4>
-                                <a href="mailto:huraira.eqeel@gmail.com" className="font-serif text-[#cbb089] transition-colors hover:text-[#7ec8e3]">
+                                <h4 className="mb-1 font-hud text-[12px] tracking-[0.22em] text-[#e6c98a]">Get in touch</h4>
+                                <a href="mailto:huraira.eqeel@gmail.com" className="font-sans text-[#cbb089] transition-colors hover:text-[#7ec8e3]">
                                     huraira.eqeel@gmail.com
                                 </a>
-                                <span className="font-serif text-[#8d6e4a]">Lahore, Pakistan</span>
+                                <span className="font-sans text-[#8d6e4a]">Lahore, Pakistan</span>
                                 <div className="mt-2 flex md:justify-end">
                                     <AnimatedClock />
                                 </div>
                             </div>
 
                             <div className="flex flex-col gap-4">
-                                <h4 className="mb-1 font-label text-[10px] tracking-[0.28em] text-[#e6c98a]">Socials</h4>
+                                <h4 className="mb-1 font-hud text-[12px] tracking-[0.22em] text-[#e6c98a]">Socials</h4>
                                 <div className="flex items-center gap-4 md:justify-end">
                                     <a href="https://github.com/hurairamuzammal" target="_blank" rel="noreferrer" className="flex h-11 w-11 items-center justify-center border border-[#c9a36a]/25 text-[#cbb089] transition-colors hover:border-[#c9a36a] hover:text-[#f4ead4]">
                                         <Github className="h-5 w-5" />
@@ -380,7 +362,7 @@ function Home() {
 
                     <div className="h-px w-full bg-gradient-to-r from-transparent via-[#c9a36a]/30 to-transparent" />
 
-                    <div className="flex flex-col items-center justify-between gap-4 font-serif text-sm text-[#8d6e4a] sm:flex-row">
+                    <div className="flex flex-col items-center justify-between gap-4 font-sans text-sm text-[#8d6e4a] sm:flex-row">
                         <span>© 2026 Muhammad Abu Huraira.</span>
                         <span>Set from an observatory desk.</span>
                     </div>
