@@ -23,7 +23,7 @@ export const PROFILE = {
   name: 'Muhammad Abu Huraira',
   shortName: 'M. Abu Huraira',
   monogram: 'MAH',
-  headline: 'AI / ML & Systems Engineer',
+  headline: 'AI / ML Engineer & Application Developer',
   location: 'Lahore, Pakistan',
   timezoneLabel: 'PKT',
   email: 'huraira.eqeel@gmail.com',
@@ -31,14 +31,14 @@ export const PROFILE = {
   linkedin: 'https://www.linkedin.com/in/muhammad-abu-huraira-a44a60248/',
   rolesStack: [
     'AI / ML Engineer',
-    'Full-Stack & Flutter',
-    'Systems Builder',
-    'FAST NUCES · CS'
+    'Model Fine-Tuning',
+    'AI Systems & RAG',
+    'Flutter App Developer'
   ],
   bioLead:
-    'Computer Science engineer from FAST NUCES building fine-tuned multimodal agents, dual-index clinical RAG pipelines, quantized on-device neural models, and cross-platform apps.',
+    'AI / ML Engineer and Application Developer from FAST NUCES — fine-tuning vision-language models, engineering autonomous AI systems and grounded RAG pipelines, and building cross-platform Flutter & web apps.',
   bioSecondary:
-    'From 8B vision-language models trained with GRPO and 22.8 KB edge networks inside Flutter apps to 32 KB C11 Linux daemons and LLM-powered SaaS platforms — every system is engineered to run fast, stay grounded, and ship cleanly.',
+    'Most teams split model research and app engineering into separate worlds. I own the full arc — fine-tuning custom models with PyTorch, LoRA, and GRPO, grounding them in reliable AI systems and RAG pipelines, and shipping them inside responsive Flutter and full-stack applications people use every day.',
   resumes: [
     {
       label: 'AI / ML Engineer Resume',
@@ -114,48 +114,54 @@ export const EXPERIENCES: ExperienceEntry[] = [
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    category: 'Languages',
-    items: ['Python', 'Dart', 'SQL', 'C++', 'C11', 'TypeScript', 'C#']
-  },
-  {
-    category: 'AI / ML & Agents',
+    category: 'AI / ML & Fine-Tuning',
     items: [
       'PyTorch',
-      'TensorFlow',
       'Hugging Face',
       'Unsloth (LoRA / GRPO)',
+      'TensorFlow',
+      'TFLite',
+      'ONNX',
+      'Scikit-learn',
+      'Model Evaluation'
+    ]
+  },
+  {
+    category: 'AI Systems & Agents',
+    items: [
       'Computer Use Agents',
       'Agentic Workflows',
+      'Grounded RAG',
       'FAISS',
       'LangChain',
       'LangGraph',
-      'Prompt Engineering',
       'Gemini / OpenAI / Claude',
       'Ollama',
-      'TFLite',
-      'ONNX',
-      'Scikit-learn'
+      'Prompt Engineering'
     ]
   },
   {
-    category: 'Mobile, Web & Motion',
+    category: 'Flutter & App Development',
     items: [
       'Flutter',
+      'Dart',
       'Riverpod',
       'Next.js',
       'React',
+      'TypeScript',
       'Framer Motion',
       'Tailwind CSS',
-      'Vite',
       'FastAPI',
-      'Streamlit',
-      'Bubble.io',
-      'GTK 4'
+      'Bubble.io'
     ]
   },
   {
-    category: 'Systems, Cloud & Tooling',
+    category: 'Systems, Data & Cloud',
     items: [
+      'Python',
+      'C++',
+      'C11',
+      'SQL',
       'Supabase + RLS',
       'PostgreSQL',
       'Firebase',
@@ -163,10 +169,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       'Cloudflare Workers',
       'Vercel',
       'Docker',
-      'Linux / Wayland',
-      'Stripe',
-      'Make.com',
-      'Claude Code / Cursor'
+      'Linux / Wayland'
     ]
   }
 ];

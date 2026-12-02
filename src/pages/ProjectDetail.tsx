@@ -99,7 +99,7 @@ export default function ProjectDetail() {
                 key={sec.url}
                 href={sec.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="hover-fluid inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2 font-mono text-xs text-[var(--fg)]"
               >
                 <FileText className="h-3.5 w-3.5 text-[#65AFFF]" />

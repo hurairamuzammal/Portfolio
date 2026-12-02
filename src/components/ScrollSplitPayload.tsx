@@ -3,10 +3,30 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'fr
 import { Parallax3DObject } from './Parallax3DObject';
 
 const TELEMETRY_PILLS = [
-  { label: '76.97% ScreenSpot', pos: 'left-[4%] top-[20%] md:left-[10%]', offset: [-16, 16] as [number, number] },
-  { label: '0.887 ROC-AUC', pos: 'right-[4%] top-[24%] md:right-[10%]', offset: [18, -18] as [number, number] },
-  { label: '22.8 KB Edge ML', pos: 'left-[5%] bottom-[16%] md:left-[14%]', offset: [14, -14] as [number, number] },
-  { label: '32 KB C11 Daemon', pos: 'right-[5%] bottom-[18%] md:right-[13%]', offset: [-18, 14] as [number, number] }
+  {
+    label: '01 · Model Fine-Tuning (LoRA · GRPO · VLMs)',
+    pos: 'left-[4%] top-[20%] md:left-[8%]',
+    offset: [-24, 14] as [number, number],
+    xOffset: [-32, 0] as [number, number]
+  },
+  {
+    label: '02 · Autonomous AI Systems & RAG',
+    pos: 'right-[4%] top-[24%] md:right-[8%]',
+    offset: [22, -16] as [number, number],
+    xOffset: [32, 0] as [number, number]
+  },
+  {
+    label: '03 · Flutter Cross-Platform Apps',
+    pos: 'left-[5%] bottom-[16%] md:left-[10%]',
+    offset: [18, -14] as [number, number],
+    xOffset: [-26, 0] as [number, number]
+  },
+  {
+    label: '04 · Full-Stack APIs & Edge ML',
+    pos: 'right-[5%] bottom-[18%] md:right-[10%]',
+    offset: [-20, 14] as [number, number],
+    xOffset: [26, 0] as [number, number]
+  }
 ];
 
 export function ScrollSplitPayload() {
@@ -26,12 +46,18 @@ export function ScrollSplitPayload() {
 
   // Kinetic background text glides horizontally across the band
   const textX = useTransform(smoothProgress, [0, 1], ['22%', '-30%']);
-  const pillOpacity = useTransform(smoothProgress, [0.16, 0.36, 0.78, 0.94], [0, 1, 1, 0.2]);
+  const pillOpacity = useTransform(smoothProgress, [0.14, 0.34, 0.78, 0.94], [0, 1, 1, 0.2]);
+  const pillScale = useTransform(smoothProgress, [0.14, 0.42, 0.85], [0.9, 1, 0.96]);
   const pillY1 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[0].offset);
   const pillY2 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[1].offset);
   const pillY3 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[2].offset);
   const pillY4 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[3].offset);
+  const pillX1 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[0].xOffset);
+  const pillX2 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[1].xOffset);
+  const pillX3 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[2].xOffset);
+  const pillX4 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[3].xOffset);
   const pillYs = [pillY1, pillY2, pillY3, pillY4];
+  const pillXs = [pillX1, pillX2, pillX3, pillX4];
 
   return (
     <div ref={containerRef} className="relative h-[145vh] w-full overflow-x-clip">
@@ -42,14 +68,18 @@ export function ScrollSplitPayload() {
           style={reduce ? undefined : { x: textX }}
           className="pointer-events-none select-none whitespace-nowrap font-display text-[21vw] font-bold uppercase leading-none tracking-[-0.05em] text-[#f5f5f5]/85 will-change-transform"
         >
-          INTELLIGENCE · SYSTEMS ·
+          AI SYSTEMS · FINE-TUNING · FLUTTER ·
         </motion.div>
 
-        {/* Telemetry callout pills */}
+        {/* Scroll-reactive capability callout pills */}
         {TELEMETRY_PILLS.map((pill, idx) => (
           <motion.div
             key={pill.label}
-            style={reduce ? undefined : { opacity: pillOpacity, y: pillYs[idx] }}
+            style={
+              reduce
+                ? undefined
+                : { opacity: pillOpacity, scale: pillScale, x: pillXs[idx], y: pillYs[idx] }
+            }
             className={`pointer-events-none absolute z-20 hidden rounded-full border border-[#1b1c1e]/35 bg-[#f5f5f5]/95 px-4 py-1.5 font-mono text-xs font-medium tracking-tight text-[#1b1c1e] shadow-sm will-change-transform sm:block ${pill.pos}`}
           >
             {pill.label}

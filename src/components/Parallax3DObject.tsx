@@ -12,6 +12,7 @@ type Parallax3DObjectProps = {
   parallaxY?: [number, number];
   parallaxRotate?: [number, number];
   parallaxScale?: [number, number];
+  fetchPriority?: 'high' | 'low' | 'auto';
 };
 
 export function Parallax3DObject({
@@ -25,7 +26,8 @@ export function Parallax3DObject({
   floatDuration = 6.5,
   parallaxY = [0, -56],
   parallaxRotate = [-4, 10],
-  parallaxScale = [1, 1.09]
+  parallaxScale = [1, 1.09],
+  fetchPriority
 }: Parallax3DObjectProps) {
   const reduce = useReducedMotion();
   const fallbackProgress = useMotionValue(0);
@@ -89,6 +91,7 @@ export function Parallax3DObject({
           src={src}
           alt={alt}
           decoding="async"
+          fetchPriority={fetchPriority}
           animate={
             reduce
               ? undefined
