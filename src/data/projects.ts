@@ -44,6 +44,8 @@ export type Project = {
   secondaryLinks?: { label: string; url: string }[];
   logo?: string;
   coverImage?: string;
+  deviceType?: 'laptop' | 'phone' | 'dual-phone';
+  previewScreens?: string[];
   galleryImages?: { src: string; caption: string }[];
   accentDiagram: ProjectDiagramKind;
 };
@@ -118,7 +120,8 @@ export const PROJECTS: Project[] = [
     secondaryLinks: [
       { label: 'FYP Research Poster (PDF)', url: '/projects/localcua/LocalCUA-FYP-Poster.pdf' }
     ],
-    logo: '/projects/localcua/logo.png',
+    logo: '/projects/localcua/logo-clean.webp',
+    deviceType: 'laptop',
     accentDiagram: 'cua'
   },
   {
@@ -170,6 +173,8 @@ export const PROJECTS: Project[] = [
       }
     ],
     github: 'https://github.com/hurairamuzammal/NLP-RAG-medical-LLM',
+    logo: '/projects/medical-rag/logo.svg',
+    deviceType: 'laptop',
     accentDiagram: 'rag'
   },
   {
@@ -228,6 +233,8 @@ export const PROJECTS: Project[] = [
     github: 'https://github.com/hurairamuzammal/Cricket-world',
     logo: '/projects/cricket/logo.png',
     coverImage: '/projects/cricket/banner.webp',
+    deviceType: 'dual-phone',
+    previewScreens: ['/projects/cricket/matches_screen.webp', '/projects/cricket/live_score.webp'],
     galleryImages: [
       { src: '/projects/cricket/banner.webp', caption: 'World of Cricket — Feature Banner & Win Predictor' },
       { src: '/projects/cricket/live_score.webp', caption: 'Live Match Scorecard & On-Device Inference Gauge' },
@@ -284,8 +291,10 @@ export const PROJECTS: Project[] = [
       }
     ],
     github: 'https://github.com/hurairamuzammal/Field-Quote',
-    logo: '/projects/fieldquote/logo-full.webp',
+    liveUrl: 'https://field-quote-six.vercel.app/',
+    logo: '/projects/fieldquote/logo-fq.svg',
     coverImage: '/projects/fieldquote/app-mockup.webp',
+    deviceType: 'phone',
     galleryImages: [
       { src: '/projects/fieldquote/app-mockup.webp', caption: 'FieldQuote — AI Quoting Workspace Mockup' },
       { src: '/projects/fieldquote/digital-receipt.webp', caption: 'Itemized Digital Receipt & Stripe Invoice Flow' }
@@ -347,6 +356,8 @@ export const PROJECTS: Project[] = [
     ],
     logo: '/projects/notlyfe/logo.png',
     coverImage: '/projects/notlyfe/banner.webp',
+    deviceType: 'dual-phone',
+    previewScreens: ['/projects/notlyfe/screen-dark.webp', '/projects/notlyfe/screen-light.webp'],
     galleryImages: [
       { src: '/projects/notlyfe/banner.webp', caption: 'Notlyfe — Cross-Platform Academic Workspace' },
       { src: '/projects/notlyfe/poster1.webp', caption: 'Notlyfe Design Showcase Poster I' },
@@ -400,6 +411,7 @@ export const PROJECTS: Project[] = [
     ],
     github: 'https://github.com/hurairamuzammal/linux-lumen',
     logo: '/projects/lumen/logo.svg',
+    deviceType: 'laptop',
     accentDiagram: 'linux'
   },
   {

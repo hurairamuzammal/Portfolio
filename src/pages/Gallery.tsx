@@ -1,8 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
+  AnimatePresence,
   motion,
   useMotionTemplate,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
   useSpring,
@@ -11,10 +13,18 @@ import {
 } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Grid3X3, Orbit } from 'lucide-react';
 import { Parallax3DObject } from '../components/Parallax3DObject';
-import { ProjectBlueprintVisual } from '../components/ProjectBlueprintVisual';
+import { ProjectCardHeader, ProjectCardVisual, ProjectLogoBadge } from '../components/ProjectCardVisual';
+import { scrollToTarget } from '../components/SmoothScrollProvider';
 import { PROJECT_CATEGORIES, PROJECTS, type Project, type ProjectCategory } from '../data/projects';
 
-const EXHIBIT_SPACING = 900;
+const EXHIBIT_SPACING = 960;
+
+const CATEGORY_GLOW: Record<ProjectCategory, string> = {
+  'AI & Agents': 'rgba(101, 175, 255, 0.22)',
+  'Mobile & Flutter': 'rgba(45, 223, 200, 0.20)',
+  'Full-Stack & SaaS': 'rgba(0, 224, 196, 0.20)',
+  'Systems & ML Foundations': 'rgba(96, 165, 250, 0.22)'
+};
 
 const CorridorPlate = memo(function CorridorPlate({
   project,
@@ -32,12 +42,12 @@ const CorridorPlate = memo(function CorridorPlate({
 
   const side = index % 2 === 0 ? -1 : 1;
   const viewZ = useTransform(camZ, (z) => z - index * EXHIBIT_SPACING);
-  const opacity = useTransform(viewZ, [-1550, -780, -35, 130, 260], [0, 1, 1, 0.22, 0]);
-  const wallLean = useTransform(viewZ, [-900, -50, 75], [1, 0.03, 0]);
-  const x = useTransform(wallLean, (f) => `${side * 30 * f}vw`);
+  const opacity = useTransform(viewZ, [-1650, -820, -40, 140, 280], [0, 0.92, 1, 0.24, 0]);
+  const wallLean = useTransform(viewZ, [-960, -50, 75], [1, 0.02, 0]);
+  const x = useTransform(wallLean, (f) => `${side * 32 * f}vw`);
   const y = useTransform(wallLean, (f) => `${(index % 2 === 0 ? -4 : 5) * f}vh`);
-  const rotateY = useTransform(wallLean, (f) => `${side * 28 * f}deg`);
-  const scale = useTransform(viewZ, [-1400, -60, 80], [0.62, 1.03, 1.09]);
+  const rotateY = useTransform(wallLean, (f) => `${side * 32 * f}deg`);
+  const scale = useTransform(viewZ, [-1500, -40, 110], [0.56, 1.02, 1.18]);
 
   const transform = useMotionTemplate`translate(-50%, -50%) translateX(${x}) translateY(${y}) translateZ(${-index * EXHIBIT_SPACING}px) rotateY(${rotateY}) scale(${scale})`;
 
@@ -54,44 +64,32 @@ const CorridorPlate = memo(function CorridorPlate({
         zIndex: isFocused ? 40 : Math.max(1, 30 - distance),
         pointerEvents: isFocused ? 'auto' : 'none'
       }}
-      className="absolute left-1/2 top-[52%] w-[min(88vw,680px)] will-change-transform"
+      className="absolute left-1/2 top-[53%] w-[min(92vw,840px)] will-change-transform"
     >
       <Link
         to={`/gallery/${project.slug}`}
-        className="group relative block overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] shadow-2xl transition-colors duration-300 hover:border-[#65AFFF]"
+        className={`group relative block overflow-hidden rounded-[28px] border bg-[var(--bg-elevated)]/92 text-[var(--fg)] backdrop-blur-xl transition-all duration-300 ${
+          isFocused
+            ? 'border-[#65AFFF]/65 shadow-[0_36px_90px_rgba(0,0,0,0.42),0_0_40px_rgba(101,175,255,0.16)]'
+            : 'border-[var(--border)] shadow-2xl'
+        }`}
       >
-        <div className="grid grid-cols-1 md:grid-cols-[1.05fr_0.95fr]">
-          {/* Visual Plate */}
-          <div className="relative flex h-52 items-center justify-center overflow-hidden border-b border-[var(--border)] bg-[var(--bg-subtle)] md:h-auto md:min-h-[300px] md:border-b-0 md:border-r">
-            {project.coverImage ? (
-              <img
-                src={project.coverImage}
-                alt={project.title}
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            ) : project.logo ? (
-              <img
-                src={project.logo}
-                alt={`${project.title} logo`}
-                decoding="async"
-                className="h-28 w-28 object-contain transition-transform duration-500 group-hover:scale-110"
-              />
-            ) : (
-              <ProjectBlueprintVisual
-                kind={project.accentDiagram}
-                title={project.title}
-                metric={project.heroMetric}
-                className="h-full rounded-none border-none bg-transparent"
-              />
-            )}
-            <span className="absolute left-4 top-4 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--fg)]">
-              OBJ / {project.catalog}
-            </span>
+        <div className="grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr]">
+          {/* Left Visual Showcase — Prominent Top-Left Logo + Centered Device Mockup */}
+          <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden border-b border-[var(--border)] bg-[var(--bg-subtle)]/90 p-5 md:min-h-[340px] md:border-b-0 md:border-r md:p-6">
+            <div className="flex items-center gap-2.5">
+              <ProjectLogoBadge project={project} size="md" />
+              <span className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--fg)]">
+                OBJ / {project.catalog}
+              </span>
+            </div>
+            <div className="my-auto py-2">
+              <ProjectCardVisual project={project} />
+            </div>
           </div>
 
-          {/* Editorial Metadata */}
-          <div className="flex flex-col justify-between p-6 md:p-7">
+          {/* Right Curator Plaque */}
+          <div className="flex flex-col justify-between p-6 md:p-8">
             <div>
               <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#65AFFF]">
                 <span>{project.category}</span>
@@ -114,24 +112,34 @@ const CorridorPlate = memo(function CorridorPlate({
                 {project.techStack.slice(0, 4).map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-full border border-[var(--border)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg)]/60 px-2.5 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
                   >
                     {tech}
                   </span>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between border-t border-[var(--border)] pt-3.5 font-display text-xs font-semibold uppercase tracking-wider text-[var(--fg)]">
-                <span>{project.heroMetric}</span>
-                <span className="inline-flex items-center gap-1.5 text-[#65AFFF]">
-                  Open Case Study
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <div className="flex items-center justify-between border-t border-[var(--border)] pt-4 font-display text-xs font-semibold uppercase tracking-wider text-[var(--fg)]">
+                <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+                  {project.heroMetric}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#65AFFF] px-3.5 py-1.5 text-[#1b1c1e] transition-transform duration-200 group-hover:translate-x-0.5">
+                  Inspect Case Study
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
               </div>
             </div>
           </div>
         </div>
       </Link>
+
+      {/* Floor reflection shadow under focused monolith */}
+      {isFocused && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mx-auto mt-3 h-4 w-[72%] rounded-full bg-[#65AFFF]/20 blur-xl"
+        />
+      )}
     </motion.div>
   );
 });
@@ -143,6 +151,26 @@ export default function Gallery() {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const trackRef = useRef<HTMLElement>(null);
+
+  // Pointer-driven 3D camera look-around (zero React re-renders)
+  const rawCamX = useMotionValue(0);
+  const rawCamY = useMotionValue(0);
+  const camTiltX = useSpring(rawCamX, { stiffness: 120, damping: 24, mass: 0.4 });
+  const camTiltY = useSpring(rawCamY, { stiffness: 120, damping: 24, mass: 0.4 });
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    rawCamY.set(nx * 5);
+    rawCamX.set(-ny * 3);
+  };
+
+  const handleStagePointerLeave = () => {
+    rawCamX.set(0);
+    rawCamY.set(0);
+  };
 
   const filteredProjects = useMemo(
     () =>
@@ -167,10 +195,10 @@ export default function Gallery() {
   const camZ = useTransform(
     smoothScroll,
     [0, 1],
-    [-460, Math.max(0, count - 1) * EXHIBIT_SPACING + 120]
+    [-480, Math.max(0, count - 1) * EXHIBIT_SPACING + 120]
   );
-  const sceneTransform = useMotionTemplate`translateZ(${camZ}px)`;
-  const floorShift = useTransform(smoothScroll, [0, 1], ['0%', '-38%']);
+  const sceneTransform = useMotionTemplate`rotateX(${camTiltX}deg) rotateY(${camTiltY}deg) translateZ(${camZ}px)`;
+  const floorBackgroundY = useTransform(smoothScroll, [0, 1], ['0px', '320px']);
 
   useMotionValueEvent(smoothScroll, 'change', (v) => {
     if (count <= 1) {
@@ -201,7 +229,7 @@ export default function Gallery() {
       const scrollable = track.offsetHeight - window.innerHeight;
       if (scrollable <= 0) return;
       const targetTop = track.offsetTop + (clamped / (count - 1)) * scrollable;
-      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      scrollToTarget(targetTop, { duration: 0.85 });
     },
     [count]
   );
@@ -222,30 +250,31 @@ export default function Gallery() {
   }, [viewMode, reducedMotion, activeIndex, jumpToExhibit]);
 
   const currentProject = filteredProjects[activeIndex] ?? filteredProjects[0];
+  const activeGlow = currentProject ? CATEGORY_GLOW[currentProject.category] : 'rgba(101, 175, 255, 0.2)';
 
   return (
     <main className="min-h-screen bg-[var(--bg)] pt-20 text-[var(--fg)] transition-colors duration-300">
-      {/* Gallery Header with 3D Celestial Sphere Render */}
+      {/* Gallery Header with 3D Chrome Mobius Sculpture */}
       <section className="relative overflow-hidden border-b border-[var(--border)] py-12 md:py-16">
         <div className="editorial-container relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#65AFFF]">
-              <span>ARCHIVE WING</span>
+              <span>EXHIBITION HALL</span>
               <span>·</span>
-              <span>{filteredProjects.length} EXHIBITS</span>
+              <span>{filteredProjects.length} CURATED SYSTEMS</span>
             </div>
             <h1 className="mt-3 font-display text-[clamp(3rem,8vw,6.8rem)] font-bold uppercase leading-[0.88] tracking-[-0.045em]">
               Project Gallery
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)] md:text-base">
-              Scroll to walk the 3D corridor or switch to the index grid. Click any project plate to inspect its architecture, benchmarks, and source links.
+              Walk the 3D exhibition hall or switch to the index grid. Move your pointer to pan the camera and click any monolith to inspect its architecture, benchmarks, and source code.
             </p>
           </div>
 
           <div className="hidden w-56 shrink-0 text-[var(--fg)] lg:block">
             <Parallax3DObject
-              src="/renders/celestial-sphere.webp"
-              alt="3D Celestial Ringed Gyroscope Sphere"
+              src="/renders/chrome-torus-contact.webp"
+              alt="3D Liquid-Chrome Mobius Sculpture"
               showRings={false}
               floatDistance={10}
               floatDuration={5.8}
@@ -305,55 +334,80 @@ export default function Gallery() {
         </div>
       </section>
 
-      {/* 3D WALKING CORRIDOR MODE (Fast & spring-smoothed: ~60vh per exhibit) */}
+      {/* 3D MUSEUM EXHIBITION HALL */}
       {viewMode === 'walk' && !reducedMotion ? (
         <section
           ref={trackRef}
           className="relative w-full"
-          style={{ height: `${Math.max(count * 60, 115)}vh` }}
+          style={{ height: `${Math.max(count * 62, 120)}vh` }}
         >
           <div
+            onPointerMove={handleStagePointerMove}
+            onPointerLeave={handleStagePointerLeave}
             className="sticky top-0 h-[100dvh] overflow-hidden bg-[var(--bg)]"
             style={{ perspective: '1300px', perspectiveOrigin: '50% 48%' }}
           >
-            {/* Architectural Gallery Backdrop */}
+            {/* Dynamic Per-Exhibit Ambient Lighting */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
+              className="pointer-events-none absolute inset-0 transition-all duration-700"
               style={{
-                background:
-                  'radial-gradient(circle at 50% 25%, rgba(101, 175, 255, 0.14), transparent 55%)'
+                background: `radial-gradient(circle at 50% 34%, ${activeGlow}, transparent 58%)`
               }}
             />
 
-            {/* Architectural Wall Arches */}
+            {/* Overhead Museum Skylight Beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-[8%] top-[14%] h-[58%] w-[16%] rounded-t-full border border-[var(--border)]/70"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-[8%] top-[14%] h-[58%] w-[16%] rounded-t-full border border-[var(--border)]/70"
+              className="pointer-events-none absolute left-1/2 top-0 h-[55%] w-[60vw] -translate-x-1/2 bg-gradient-to-b from-[#65AFFF]/10 via-transparent to-transparent blur-3xl"
             />
 
-            {/* Perspective Floor Grid */}
-            <motion.div
+            {/* Giant Back-Wall Exhibit Title */}
+            <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[6%] bottom-0 h-[38vh] origin-bottom opacity-60 will-change-transform"
-              style={{
-                y: floorShift,
-                backgroundImage:
-                  'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
-                backgroundSize: '68px 68px',
-                clipPath: 'polygon(12% 0, 88% 0, 100% 100%, 0 100%)'
-              }}
-            />
+              className="pointer-events-none absolute inset-x-0 top-[26%] z-0 flex items-center justify-center overflow-hidden px-4"
+            >
+              <AnimatePresence mode="wait">
+                {currentProject && (
+                  <motion.div
+                    key={currentProject.slug}
+                    initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                    animate={{ opacity: 0.08, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -24, scale: 1.04 }}
+                    transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+                    className="select-none whitespace-nowrap text-center font-display text-[clamp(3.6rem,13vw,11.5rem)] font-bold uppercase leading-none tracking-[-0.05em] text-[var(--fg)]"
+                  >
+                    {currentProject.catalog} · {currentProject.title}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* True CSS 3D Perspective Floor Plane + Runway Light Rails */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[44vh] overflow-hidden"
+              style={{ perspective: '420px' }}
+            >
+              <motion.div
+                style={{
+                  transform: 'rotateX(76deg) translateY(-10%)',
+                  backgroundPositionY: floorBackgroundY,
+                  backgroundImage:
+                    'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
+                  backgroundSize: '64px 64px'
+                }}
+                className="mx-auto h-[200%] w-[160%] -translate-x-[18%] opacity-55 will-change-transform"
+              />
+              {/* Vanishing runway light rails */}
+              <div className="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-[var(--bg)] via-transparent to-[var(--bg)]" />
+            </div>
 
             {/* Top HUD Counter */}
             <div className="editorial-container pointer-events-none relative z-30 flex items-center justify-between pt-24">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#65AFFF]">
-                  SCROLL TO WALK · CLICK PLATE TO INSPECT
+                  SCROLL OR USE ← / → TO WALK · CLICK MONOLITH TO INSPECT
                 </p>
                 {currentProject && (
                   <p className="mt-1 font-display text-lg font-semibold text-[var(--fg)]">
@@ -366,7 +420,7 @@ export default function Gallery() {
               </div>
             </div>
 
-            {/* 3D Z-Axis Exhibit Corridor */}
+            {/* 3D Z-Axis Exhibition Hall */}
             <motion.div
               className="absolute inset-0 will-change-transform"
               style={{ transform: sceneTransform, transformStyle: 'preserve-3d' }}
@@ -382,9 +436,9 @@ export default function Gallery() {
               ))}
             </motion.div>
 
-            {/* Bottom Corridor Controls */}
+            {/* Bottom Frosted-Glass Museum HUD Dock */}
             <div className="absolute inset-x-0 bottom-6 z-40 flex flex-col items-center gap-3 px-4">
-              <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3 py-2 shadow-lg">
+              <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/85 px-3 py-2 shadow-xl backdrop-blur-xl">
                 <button
                   type="button"
                   onClick={() => jumpToExhibit(activeIndex - 1)}
@@ -400,6 +454,7 @@ export default function Gallery() {
                     <button
                       key={p.slug}
                       type="button"
+                      title={`${p.catalog}. ${p.title}`}
                       onClick={() => jumpToExhibit(idx)}
                       aria-label={`Jump to ${p.title}`}
                       className={`h-2 cursor-pointer rounded-full transition-all ${
@@ -451,49 +506,16 @@ export default function Gallery() {
                   className="group flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-colors duration-300 hover:border-[#65AFFF] hover:shadow-xl"
                 >
                   <div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-mono text-xs text-[var(--fg-muted)]">
-                        {project.catalog}.
-                      </span>
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#65AFFF]">
-                        {project.category}
-                      </span>
+                    <ProjectCardHeader project={project} />
+
+                    <div className="mt-4 flex w-full items-center justify-center rounded-xl border border-[var(--border)]/60 bg-[var(--bg-subtle)] py-3">
+                      <ProjectCardVisual project={project} />
                     </div>
 
-                    <div className="mt-5 flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border)]/60 bg-[var(--bg-subtle)]">
-                      {project.coverImage ? (
-                        <img
-                          src={project.coverImage}
-                          alt={project.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : project.logo ? (
-                        <img
-                          src={project.logo}
-                          alt={`${project.title} logo`}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-20 w-20 object-contain transition-transform duration-500 group-hover:scale-110"
-                        />
-                      ) : (
-                        <ProjectBlueprintVisual
-                          kind={project.accentDiagram}
-                          title={project.title}
-                          metric={project.heroMetric}
-                          className="h-full rounded-none border-none bg-transparent p-3"
-                        />
-                      )}
-                    </div>
-
-                    <h2 className="mt-5 font-display text-2xl font-bold tracking-tight text-[var(--fg)] group-hover:text-[#65AFFF]">
-                      {project.title}
-                    </h2>
-                    <p className="mt-1 text-xs font-medium text-[var(--fg-muted)]">
+                    <p className="mt-4 text-xs font-medium text-[var(--fg-muted)]">
                       {project.subtitle}
                     </p>
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--fg-muted)]">
+                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--fg-muted)]">
                       {project.summary}
                     </p>
                   </div>

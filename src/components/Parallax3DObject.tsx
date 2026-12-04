@@ -9,7 +9,7 @@ type Parallax3DObjectProps = {
   showRings?: boolean;
   floatDistance?: number;
   floatDuration?: number;
-  parallaxY?: [number, number];
+  parallaxY?: [number | string, number | string];
   parallaxRotate?: [number, number];
   parallaxScale?: [number, number];
   fetchPriority?: 'high' | 'low' | 'auto';

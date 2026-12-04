@@ -33,7 +33,7 @@ export function ProjectBlueprintVisual({
       </div>
 
       <div className="relative z-10 my-auto flex items-center justify-center py-4">
-        <svg viewBox="0 0 360 180" className="w-full max-w-[360px]" fill="none">
+        <svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" className="h-auto w-full max-w-[360px]" fill="none">
           {kind === 'rag' && (
             <>
               <rect x="20" y="24" width="90" height="44" rx="8" stroke="currentColor" strokeWidth="1.5" />

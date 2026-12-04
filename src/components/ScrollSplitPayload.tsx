@@ -86,18 +86,18 @@ export function ScrollSplitPayload() {
           </motion.div>
         ))}
 
-        {/* Centered 3D Studio Render: Deep-Space AI Telemetry Probe */}
-        <div className="relative z-10 w-[min(78vw,440px)] text-[#1b1c1e]">
+        {/* Centered 3D Studio Render: Cracked Obsidian AI Capsule Rising From Bottom */}
+        <div className="relative z-10 w-[min(82vw,470px)] text-[#1b1c1e]">
           <Parallax3DObject
-            src="/renders/space-probe.webp"
-            alt="3D Deep-Space AI Telemetry Satellite"
+            src="/renders/obsidian-ai-capsule.webp"
+            alt="3D Cracked Obsidian AI Capsule Blooming Chrome Crystals"
             scrollProgress={scrollYProgress}
-            showRings
-            floatDistance={14}
+            showRings={false}
+            floatDistance={12}
             floatDuration={6.2}
-            parallaxY={[36, -42]}
-            parallaxRotate={[-9, 11]}
-            parallaxScale={[0.88, 1.08]}
+            parallaxY={['46vh', '-8vh']}
+            parallaxRotate={[-14, 8]}
+            parallaxScale={[0.8, 1.12]}
           />
         </div>
       </div>

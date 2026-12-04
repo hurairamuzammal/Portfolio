@@ -25,8 +25,10 @@ import { Parallax3DObject } from '../components/Parallax3DObject';
 import { ScrollSplitPayload } from '../components/ScrollSplitPayload';
 import { EditorialButton } from '../components/EditorialButton';
 import { RotatingBadge } from '../components/RotatingBadge';
-import { ProjectBlueprintVisual } from '../components/ProjectBlueprintVisual';
+import { ProjectCardHeader, ProjectCardVisual } from '../components/ProjectCardVisual';
+import { ResumeMenuButton } from '../components/ResumeMenuButton';
 import { BrandMark } from '../components/BrandMark';
+import { GoalsInterlude } from '../components/GoalsInterlude';
 import { HowIWorkSection } from '../components/HowIWorkSection';
 import { LiveClock } from '../components/LiveClock';
 import { SCROLL_SPRING, ScrollZoomSection, SlideZoomReveal } from '../components/ScrollStage';
@@ -164,6 +166,15 @@ export default function Home() {
   const footerHeadlineScale = useTransform(footerRevealProgress, [0, 1], [0.95, 1]);
   const footerBadgeY = useTransform(footerRevealProgress, [0, 1], [-20, 0]);
   const footerGridY = useTransform(footerRevealProgress, [0, 1], [24, 0]);
+  const footerSculptureY = useTransform(footerRevealProgress, [0, 1], [115, 0]);
+  const footerSculptureRotate = useTransform(footerRevealProgress, [0, 1], [-16, 6]);
+  const footerSculptureScale = useTransform(footerRevealProgress, [0, 1], [0.82, 1]);
+  const footerSculptureOpacity = useTransform(footerRevealProgress, [0, 0.7, 1], [0, 0.78, 0.95]);
+
+  const manifestoOpacity1 = useTransform(smoothManifesto, [0.05, 0.25], [0.28, 1]);
+  const manifestoOpacity2 = useTransform(smoothManifesto, [0.12, 0.34], [0.24, 1]);
+  const manifestoOpacity3 = useTransform(smoothManifesto, [0.18, 0.42], [0.22, 1]);
+  const manifestoOpacity4 = useTransform(smoothManifesto, [0.24, 0.5], [0.2, 1]);
 
   return (
     <main className="relative bg-[#65AFFF] text-[var(--fg)]">
@@ -271,16 +282,8 @@ export default function Home() {
             >
               <EditorialButton label="Explore 3D Gallery" to="/gallery" />
               <EditorialButton
-                label="AI Resume"
-                href={PROFILE.resumes[0].href}
-                download
-                icon={<Download className="h-4 w-4" />}
-              />
-              <EditorialButton
-                label="Software Resume"
-                href={PROFILE.resumes[1].href}
-                download
-                icon={<Download className="h-4 w-4" />}
+                label="Get in Touch"
+                onClick={() => scrollToTarget('bottom')}
               />
             </motion.div>
 
@@ -362,23 +365,23 @@ export default function Home() {
                   {heroVisualMode === '3d' ? (
                     <motion.div
                       key="hero-3d"
-                      initial={reduce ? false : { opacity: 0, scale: 0.94 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={reduce ? undefined : { opacity: 0, scale: 0.94 }}
-                      transition={{ duration: 0.28, ease: EASE_OUT }}
-                      className="relative mx-auto w-[min(74vw,380px)] text-[var(--fg)]"
+                      initial={reduce ? false : { opacity: 0, y: 80, scale: 0.88, rotate: -6 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+                      exit={reduce ? undefined : { opacity: 0, y: 40, scale: 0.92 }}
+                      transition={{ duration: 0.85, ease: EASE_OUT }}
+                      className="relative mx-auto w-[min(78vw,400px)] text-[var(--fg)]"
                     >
                       <Parallax3DObject
-                        src="/renders/hero-astronaut.webp"
-                        alt="3D Orbital Astronaut Explorer"
+                        src="/renders/chrome-neural-core.webp"
+                        alt="3D Liquid-Chrome Neural Core with Cobalt Glass Torus"
                         scrollProgress={heroScroll}
-                        showRings
+                        showRings={false}
                         fetchPriority="high"
-                        floatDistance={12}
-                        floatDuration={5.6}
-                        parallaxY={[0, -36]}
-                        parallaxRotate={[-3, 8]}
-                        parallaxScale={[1, 1.07]}
+                        floatDistance={10}
+                        floatDuration={5.8}
+                        parallaxY={[0, -40]}
+                        parallaxRotate={[-4, 9]}
+                        parallaxScale={[1, 1.08]}
                       />
                     </motion.div>
                   ) : (
@@ -423,6 +426,36 @@ export default function Home() {
               <Link
                 to="/gallery/world-of-cricket"
                 className="hover-fluid absolute bottom-4 left-2 z-30 hidden rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-md sm:inline-flex"
+              >
+                Flutter App Dev
+              </Link>
+            </div>
+
+            {/* Mobile-only identity pills under hero visual */}
+            <div className="mt-4 flex flex-wrap justify-center gap-2 sm:hidden">
+              <button
+                type="button"
+                onClick={() => scrollToTarget('#manifesto', { offset: -64 })}
+                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
+              >
+                AI / ML Engineer
+              </button>
+              <Link
+                to="/gallery/localcua"
+                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
+              >
+                Model Fine-Tuning
+              </Link>
+              <button
+                type="button"
+                onClick={() => scrollToTarget('#orbital-ai', { offset: -64 })}
+                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
+              >
+                AI Systems &amp; RAG
+              </button>
+              <Link
+                to="/gallery/world-of-cricket"
+                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
               >
                 Flutter App Dev
               </Link>
@@ -479,27 +512,42 @@ export default function Home() {
               className="will-change-transform lg:col-span-7"
             >
               <h2 className="space-y-1.5 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
-                <SlideZoomReveal>
-                  <div className="transition-colors duration-200 hover:text-[#65AFFF]">
-                    I FINE-TUNE
-                  </div>
-                </SlideZoomReveal>
+                <motion.div
+                  style={reduce ? undefined : { opacity: manifestoOpacity1 }}
+                  className="transition-colors duration-200 hover:text-[#65AFFF]"
+                >
+                  I FINE-TUNE
+                </motion.div>
 
-                <SlideZoomReveal delay={0.06}>
-                  <div className="transition-colors duration-200 hover:text-[#65AFFF] md:pl-[5vw]">
-                    MODELS, ARCHITECT
-                  </div>
-                </SlideZoomReveal>
+                <motion.div
+                  style={reduce ? undefined : { opacity: manifestoOpacity2 }}
+                  className="flex items-center gap-4 transition-colors duration-200 hover:text-[#65AFFF] md:pl-[4vw]"
+                >
+                  <span className="hidden h-[0.95em] w-[1.35em] shrink-0 overflow-hidden rounded-lg border border-white/20 md:inline-flex">
+                    <img
+                      src="/portrait-bw.webp?v=4"
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </span>
+                  <span>MODELS, ARCHITECT</span>
+                </motion.div>
 
-                <SlideZoomReveal delay={0.12}>
-                  <div className="text-[#65AFFF]">AI SYSTEMS,</div>
-                </SlideZoomReveal>
+                <motion.div
+                  style={reduce ? undefined : { opacity: manifestoOpacity3 }}
+                  className="text-[#65AFFF]"
+                >
+                  AI SYSTEMS,
+                </motion.div>
 
-                <SlideZoomReveal delay={0.18}>
-                  <div className="transition-colors duration-200 hover:text-[#65AFFF] md:pl-[3vw]">
-                    &amp; BUILD FLUTTER APPS.
-                  </div>
-                </SlideZoomReveal>
+                <motion.div
+                  style={reduce ? undefined : { opacity: manifestoOpacity4 }}
+                  className="transition-colors duration-200 hover:text-[#65AFFF] md:pl-[3vw]"
+                >
+                  &amp; BUILD FLUTTER APPS.
+                </motion.div>
               </h2>
 
               <SlideZoomReveal delay={0.24}>
@@ -555,6 +603,22 @@ export default function Home() {
               >
                 AI Systems
               </motion.span>
+
+              {/* Mobile-only craft badges under portrait */}
+              <div className="mt-4 flex flex-wrap gap-2 sm:hidden">
+                <span className="rounded-full border border-white/20 bg-[#1b1c1e]/90 px-3 py-1 font-mono text-[11px] text-[#f5f5f5]">
+                  AI / ML Engineer
+                </span>
+                <span className="rounded-full border border-[#65AFFF]/45 bg-[#1b1c1e]/90 px-3 py-1 font-mono text-[11px] text-[#65AFFF]">
+                  Fine-Tuning · LoRA &amp; GRPO
+                </span>
+                <span className="rounded-full border border-[#65AFFF]/45 bg-[#1b1c1e]/90 px-3 py-1 font-mono text-[11px] text-[#65AFFF]">
+                  Flutter Developer
+                </span>
+                <span className="rounded-full border border-white/20 bg-[#1b1c1e]/90 px-3 py-1 font-mono text-[11px] text-[#f5f5f5]">
+                  AI Systems
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -584,6 +648,9 @@ export default function Home() {
         <ScrollSplitPayload />
       </section>
 
+      {/* 3.5 SCULPTURAL GOALS INTERLUDE (Danilo Tribute) */}
+      <GoalsInterlude />
+
       {/* 4. SELECTED WORKS (3-column staggered showcase) */}
       <ScrollZoomSection
         id="selected-work"
@@ -596,17 +663,17 @@ export default function Home() {
             subtitle={`Six flagship systems spanning model fine-tuning, grounded clinical RAG, Flutter mobile apps, SaaS platforms, and Linux C11. Walk the full ${PROJECTS.length}-project hall in the 3D Gallery.`}
           />
 
-          {/* 3-Column Staggered Grid */}
-          <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-7">
+          {/* 3-Column Staggered Grid (1-col mobile, 2-col tablet, 3-col desktop) */}
+          <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
             {[
               { items: COL_LEFT, y: col1Y, offsetClass: '' },
-              { items: COL_MID, y: col2Y, offsetClass: 'md:mt-14' },
-              { items: COL_RIGHT, y: col3Y, offsetClass: 'md:mt-6' }
+              { items: COL_MID, y: col2Y, offsetClass: 'lg:mt-14' },
+              { items: COL_RIGHT, y: col3Y, offsetClass: 'lg:mt-6' }
             ].map((col, colIdx) => (
               <motion.div
                 key={colIdx}
                 style={reduce ? undefined : { y: col.y }}
-                className={`flex flex-col gap-6 md:gap-7 will-change-transform ${col.offsetClass}`}
+                className={`flex flex-col gap-6 lg:gap-7 will-change-transform ${col.offsetClass}`}
               >
                 {col.items.map((project, itemIdx) => (
                   <motion.div
@@ -619,42 +686,12 @@ export default function Home() {
                   >
                     <Link
                       to={`/gallery/${project.slug}`}
-                      className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-colors duration-200 hover:border-[#65AFFF] hover:shadow-xl"
+                      className="group relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-colors duration-200 hover:border-[#65AFFF] hover:shadow-xl sm:min-h-[440px] sm:p-6"
                     >
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="font-mono text-xs text-[var(--fg-muted)] transition-colors duration-200 group-hover:text-[#65AFFF]">
-                          {project.catalog}.
-                        </span>
-                        <h3 className="font-display text-lg font-semibold tracking-tight text-[var(--fg)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#65AFFF]">
-                          {project.title}
-                        </h3>
-                      </div>
+                      <ProjectCardHeader project={project} />
 
-                      <div className="my-auto flex h-44 w-full items-center justify-center overflow-hidden rounded-xl">
-                        {project.coverImage ? (
-                          <img
-                            src={project.coverImage}
-                            alt={project.title}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
-                          />
-                        ) : project.logo ? (
-                          <img
-                            src={project.logo}
-                            alt={`${project.title} logo`}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-24 w-24 object-contain transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-110"
-                          />
-                        ) : (
-                          <ProjectBlueprintVisual
-                            kind={project.accentDiagram}
-                            title={project.title}
-                            metric={project.heroMetric}
-                            className="h-full border-none bg-transparent p-3"
-                          />
-                        )}
+                      <div className="my-auto flex w-full flex-1 items-center justify-center py-3">
+                        <ProjectCardVisual project={project} />
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
@@ -930,15 +967,39 @@ export default function Home() {
       </motion.div>
 
       {/* 7. PHYSICAL MAIN-PAGE -> FOOTER CURTAIN & ZOOM REVEAL (contentarchitecture.dev inspired) */}
-      <div ref={footerTrackRef} id="contact" className="relative z-10 scroll-mt-20 bg-[#65AFFF]">
-        <footer className="flex min-h-[82vh] flex-col justify-between bg-[#65AFFF] py-16 text-[#1b1c1e] md:sticky md:bottom-0 md:py-24">
+      <div ref={footerTrackRef} id="contact" className="relative z-10 scroll-mt-20 overflow-hidden bg-[#65AFFF]">
+        <footer className="relative flex min-h-[82vh] flex-col justify-between bg-[#65AFFF] py-16 text-[#1b1c1e] md:sticky md:bottom-0 md:py-24">
+          {/* Rising 3D Chrome Mobius Sculpture inside Contact Me Footer */}
+          <motion.div
+            aria-hidden="true"
+            style={
+              reduce
+                ? undefined
+                : {
+                    y: footerSculptureY,
+                    rotate: footerSculptureRotate,
+                    scale: footerSculptureScale,
+                    opacity: footerSculptureOpacity
+                  }
+            }
+            className="pointer-events-none absolute -bottom-10 right-[2%] z-0 hidden w-[min(36vw,380px)] will-change-transform lg:block"
+          >
+            <img
+              src="/renders/chrome-torus-contact.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.22)]"
+            />
+          </motion.div>
+
           <motion.div
             style={
               reduce
                 ? undefined
                 : { scale: footerZoomScale, y: footerLiftY, opacity: footerRevealOpacity }
             }
-            className="editorial-container origin-center will-change-transform"
+            className="editorial-container relative z-10 origin-center will-change-transform"
           >
             <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
               <motion.h2
@@ -1071,19 +1132,9 @@ export default function Home() {
                     )}
                   </button>
                 </div>
-                <ul className="space-y-1.5 pt-2 font-mono text-xs">
-                  {PROFILE.resumes.map((r) => (
-                    <li key={r.href}>
-                      <a
-                        href={r.href}
-                        download
-                        className="inline-flex items-center gap-1.5 hover:underline"
-                      >
-                        <Download className="h-3.5 w-3.5" /> {r.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <div>
+                  <ResumeMenuButton />
+                </div>
               </div>
             </div>
 
