@@ -118,40 +118,43 @@ export const SKILL_GROUPS: SkillGroup[] = [
     items: [
       'PyTorch',
       'Hugging Face',
-      'Unsloth (LoRA / GRPO)',
+      'Unsloth',
       'TensorFlow',
       'TFLite',
       'ONNX',
       'Scikit-learn',
-      'Model Evaluation'
+      'Pandas',
+      'NumPy',
+      'OpenCV'
     ]
   },
   {
     category: 'AI Systems & Agents',
     items: [
-      'Computer Use Agents',
-      'Agentic Workflows',
-      'Grounded RAG',
-      'FAISS',
       'LangChain',
       'LangGraph',
-      'Gemini / OpenAI / Claude',
+      'FAISS',
+      'Google Gemini',
+      'OpenAI',
+      'Claude',
       'Ollama',
-      'Prompt Engineering'
+      'Streamlit'
     ]
   },
   {
-    category: 'Flutter & App Development',
+    category: 'Flutter & App Dev',
     items: [
       'Flutter',
       'Dart',
       'Riverpod',
+      'Kotlin',
       'Next.js',
       'React',
       'TypeScript',
-      'Framer Motion',
       'Tailwind CSS',
+      'Framer Motion',
       'FastAPI',
+      'Stripe',
       'Bubble.io'
     ]
   },
@@ -161,18 +164,28 @@ export const SKILL_GROUPS: SkillGroup[] = [
       'Python',
       'C++',
       'C11',
-      'SQL',
-      'Supabase + RLS',
       'PostgreSQL',
+      'Supabase',
       'Firebase',
       'Google Cloud',
-      'Cloudflare Workers',
+      'Cloudflare',
       'Vercel',
       'Docker',
-      'Linux / Wayland'
+      'Linux',
+      'GTK 4',
+      'Git',
+      'GitHub'
     ]
   }
 ];
+
+export const CORE_SPECIALTIES = [
+  'Model Fine-Tuning (LoRA / GRPO)',
+  'Computer Use Agents',
+  'Grounded Clinical RAG',
+  'On-Device Edge Quantization',
+  'Multi-Tenant RLS & QA'
+] as const;
 
 export const CERTIFICATIONS: Certification[] = [
   {

@@ -45,6 +45,7 @@ export type Project = {
   logo?: string;
   coverImage?: string;
   deviceType?: 'laptop' | 'phone' | 'dual-phone';
+  platform?: 'linux' | 'android' | 'web' | 'desktop';
   previewScreens?: string[];
   galleryImages?: { src: string; caption: string }[];
   accentDiagram: ProjectDiagramKind;
@@ -412,6 +413,21 @@ export const PROJECTS: Project[] = [
     github: 'https://github.com/hurairamuzammal/linux-lumen',
     logo: '/projects/lumen/logo.svg',
     deviceType: 'laptop',
+    platform: 'linux',
+    previewScreens: [
+      '/projects/lumen/screen-month.webp',
+      '/projects/lumen/screen-week.webp'
+    ],
+    galleryImages: [
+      {
+        src: '/projects/lumen/screen-month.webp',
+        caption: 'Lumen · Monthly Screen-Time Calendar, Per-App Breakdown & Active Day Rings'
+      },
+      {
+        src: '/projects/lumen/screen-week.webp',
+        caption: 'Lumen · Weekly Usage, Idle & Lock Stacked Telemetry (GTK 4 / Wayland)'
+      }
+    ],
     accentDiagram: 'linux'
   },
   {
@@ -458,7 +474,7 @@ export const PROJECTS: Project[] = [
       }
     ],
     github: 'https://github.com/hurairamuzammal/WiFi-Sync',
-    logo: '/projects/wifisync/logo.png',
+    logo: '/projects/wifisync/logo-clean.svg',
     accentDiagram: 'sync'
   },
   {

@@ -34,7 +34,8 @@ import { LiveClock } from '../components/LiveClock';
 import { SCROLL_SPRING, ScrollZoomSection, SlideZoomReveal } from '../components/ScrollStage';
 import { SectionHeader } from '../components/SectionHeader';
 import { scrollToTarget } from '../components/SmoothScrollProvider';
-import { CERTIFICATIONS, EXPERIENCES, PROFILE, SKILL_GROUPS } from '../data/profile';
+import { TechStackSection } from '../components/TechStackSection';
+import { CERTIFICATIONS, EXPERIENCES, PROFILE } from '../data/profile';
 import { FEATURED_PROJECTS, PROJECTS } from '../data/projects';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -861,44 +862,8 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Technical Skills Grid */}
-          <div>
-            <div className="mb-10 flex items-end justify-between border-b border-[var(--border)] pb-5">
-              <h3 className="font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">
-                Technical Stack
-              </h3>
-              <span className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                CORE CAPABILITIES
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {SKILL_GROUPS.map((group, idx) => (
-                <motion.div
-                  key={group.category}
-                  initial={reduce ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: idx * 0.06, ease: EASE_OUT }}
-                  className="rounded-[20px] border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-colors duration-200 hover:border-[#65AFFF]"
-                >
-                  <h4 className="font-mono text-xs uppercase tracking-[0.16em] text-[#65AFFF]">
-                    {group.category}
-                  </h4>
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((skill) => (
-                      <li
-                        key={skill}
-                        className="hover-fluid rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--fg)]"
-                      >
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              ))}
-            </div>
-          </div>
+          {/* Interactive Technical Stack with Monochrome Logos */}
+          <TechStackSection />
 
           {/* Certifications & Dual Resumes */}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">

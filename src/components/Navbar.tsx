@@ -7,19 +7,20 @@ import { PROFILE } from '../data/profile';
 import { BrandMark } from './BrandMark';
 import { scrollToTarget } from './SmoothScrollProvider';
 
-type ActiveNav = 'overview' | 'gallery' | 'process' | 'experience' | 'contact';
+type ActiveNav = 'overview' | 'gallery' | 'process' | 'skills' | 'experience' | 'contact';
 
 type NavItem = {
   id: ActiveNav;
   label: string;
   route?: string;
-  section?: 'process' | 'experience' | 'contact';
+  section?: 'process' | 'skills' | 'experience' | 'contact';
 };
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', route: '/' },
   { id: 'gallery', label: 'Gallery', route: '/gallery' },
   { id: 'process', label: 'Process', section: 'process' },
+  { id: 'skills', label: 'Skills', section: 'skills' },
   { id: 'experience', label: 'Experience', section: 'experience' },
   { id: 'contact', label: 'Contact', section: 'contact' }
 ];
@@ -71,14 +72,12 @@ function NavRollItem({
 export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeNav, setActiveNav] = useState<ActiveNav>('overview');
 
   const location = useLocation();
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const prevYRef = useRef(0);
   const activeNavRef = useRef<ActiveNav>('overview');
 
   const { scrollY, scrollYProgress } = useScroll();
@@ -97,28 +96,12 @@ export function Navbar() {
     }
   }, []);
 
-  // Frosted glass morph on scroll + auto-hide on downward scroll, reveal on upward scroll
+  // Always-visible frosted glass floating bar on scroll
   useMotionValueEvent(scrollY, 'change', (latest) => {
-    const prev = prevYRef.current;
-    prevYRef.current = latest;
-
-    setScrolled(latest > 36);
-
-    if (menuOpen) {
-      setHidden(false);
-      return;
-    }
-
-    if (latest <= 80) {
-      setHidden(false);
-    } else if (latest > 100 && latest - prev > 6) {
-      setHidden(true);
-    } else if (latest - prev < -4) {
-      setHidden(false);
-    }
+    setScrolled(latest > 32);
   });
 
-  // rAF-throttled scroll-spy across Overview / Gallery / Process / Experience / Contact
+  // rAF-throttled scroll-spy across Overview / Gallery / Process / Skills / Experience / Contact
   useEffect(() => {
     if (isGallery) {
       setActiveNavSafe('gallery');
@@ -132,17 +115,21 @@ export function Navbar() {
       rafId = 0;
       const processEl = document.getElementById('process');
       const expEl = document.getElementById('experience');
+      const skillsEl = document.getElementById('skills');
       const contactEl = document.getElementById('contact');
       if (!expEl || !contactEl) return;
 
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120;
       const contactRect = contactEl.getBoundingClientRect();
+      const skillsRect = skillsEl?.getBoundingClientRect();
       const expRect = expEl.getBoundingClientRect();
       const processRect = processEl?.getBoundingClientRect();
 
       if (atBottom || contactRect.top <= window.innerHeight * 0.65) {
         setActiveNavSafe('contact');
+      } else if (skillsRect && skillsRect.top <= window.innerHeight * 0.48) {
+        setActiveNavSafe('skills');
       } else if (expRect.top <= window.innerHeight * 0.42) {
         setActiveNavSafe('experience');
       } else if (processRect && processRect.top <= window.innerHeight * 0.45) {
@@ -168,12 +155,10 @@ export function Navbar() {
 
   useEffect(() => {
     setMenuOpen(false);
-    setHidden(false);
   }, [location.pathname, location.hash]);
 
   const handleNavClick = (item: NavItem) => {
     setMenuOpen(false);
-    setHidden(false);
 
     if (item.route) {
       setActiveNavSafe(item.id);
@@ -192,7 +177,7 @@ export function Navbar() {
           scrollToTarget('bottom');
         } else {
           scrollToTarget(`#${item.section}`, {
-            offset: item.section === 'process' ? -12 : -72
+            offset: item.section === 'process' ? -12 : -84
           });
         }
       } else {
@@ -203,19 +188,7 @@ export function Navbar() {
 
   return (
     <>
-      <motion.header
-        initial={false}
-        animate={
-          reduce
-            ? undefined
-            : {
-                y: hidden ? '-120%' : '0%',
-                opacity: hidden ? 0 : 1
-              }
-        }
-        transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 will-change-transform"
-      >
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div
           className={`pointer-events-auto relative overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             scrolled
@@ -303,7 +276,7 @@ export function Navbar() {
             className="absolute inset-x-0 bottom-0 h-[2px] bg-[#65AFFF]"
           />
         </div>
-      </motion.header>
+      </header>
 
       {/* Mobile Fullscreen Editorial Drawer */}
       <div

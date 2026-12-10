@@ -1,26 +1,106 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ExternalLink, FileText, Github, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
+  ExternalLink,
+  FileText,
+  Github,
+  Maximize2,
+  Pause,
+  Play,
+  X
+} from 'lucide-react';
 import { EditorialButton } from '../components/EditorialButton';
 import { ProjectBlueprintVisual } from '../components/ProjectBlueprintVisual';
+import { ProjectLogoBadge } from '../components/ProjectCardVisual';
 import { PROJECTS } from '../data/projects';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
+type ShowcaseSlide =
+  | { id: string; type: 'image'; src: string; caption: string; shortLabel: string }
+  | { id: string; type: 'blueprint'; caption: string; shortLabel: string };
+
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
   const reduce = useReducedMotion();
 
   const index = PROJECTS.findIndex((p) => p.slug === slug);
-  if (index === -1) {
+  const project = index === -1 ? null : PROJECTS[index];
+
+  const slides: ShowcaseSlide[] = useMemo(() => {
+    if (!project) return [];
+    const seen = new Set<string>();
+    const list: ShowcaseSlide[] = [];
+
+    for (const img of project.galleryImages ?? []) {
+      if (!seen.has(img.src)) {
+        seen.add(img.src);
+        list.push({
+          id: img.src,
+          type: 'image',
+          src: img.src,
+          caption: img.caption,
+          shortLabel: `Screen ${list.length + 1}`
+        });
+      }
+    }
+
+    for (const src of project.previewScreens ?? []) {
+      if (!seen.has(src)) {
+        seen.add(src);
+        list.push({
+          id: src,
+          type: 'image',
+          src,
+          caption: `${project.title} · Application View ${list.length + 1}`,
+          shortLabel: `Screen ${list.length + 1}`
+        });
+      }
+    }
+
+    list.push({
+      id: `${project.slug}-blueprint`,
+      type: 'blueprint',
+      caption: `${project.title} · Live System Architecture Blueprint`,
+      shortLabel: 'Live Blueprint'
+    });
+
+    return list;
+  }, [project]);
+
+  useEffect(() => {
+    setActiveSlide(0);
+    setLightboxSrc(null);
+  }, [slug]);
+
+  useEffect(() => {
+    if (reduce || !isPlaying || isHovered || slides.length <= 1 || lightboxSrc) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [reduce, isPlaying, isHovered, slides.length, lightboxSrc]);
+
+  if (!project) {
     return <Navigate to="/gallery" replace />;
   }
 
-  const project = PROJECTS[index];
   const prevProject = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
   const nextProject = PROJECTS[(index + 1) % PROJECTS.length];
+  const currentSlide = slides[Math.min(activeSlide, slides.length - 1)];
+
+  const goPrev = () => setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  const goNext = () => setActiveSlide((prev) => (prev + 1) % slides.length);
 
   return (
     <main className="min-h-screen bg-[var(--bg)] pb-24 pt-24 text-[var(--fg)] transition-colors duration-300 md:pt-28">
@@ -129,57 +209,134 @@ export default function ProjectDetail() {
           ))}
         </section>
 
-        {/* Visual Showcase */}
-        <section className="mt-12">
-          {project.galleryImages && project.galleryImages.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {project.galleryImages.map((img, i) => (
-                <button
-                  key={img.src}
-                  type="button"
-                  onClick={() => setLightboxSrc(img.src)}
-                  className={`group cursor-pointer overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--bg-elevated)] text-left transition-colors duration-200 hover:border-[#65AFFF] ${
-                    i === 0 && project.galleryImages!.length % 2 === 1 ? 'md:col-span-2' : ''
-                  }`}
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]">
-                    <img
-                      src={img.src}
-                      alt={img.caption}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between px-5 py-3.5 font-mono text-xs text-[var(--fg-muted)]">
-                    <span>{img.caption}</span>
-                    <span className="text-[#65AFFF]">Click to zoom</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="min-h-[300px] lg:col-span-8">
-                <ProjectBlueprintVisual
-                  kind={project.accentDiagram}
-                  title={project.title}
-                  metric={project.heroMetric}
-                  className="min-h-[300px]"
-                />
-              </div>
-              {project.logo && (
-                <div className="flex flex-col items-center justify-center rounded-[20px] border border-[var(--border)] bg-[var(--bg-elevated)] p-10 lg:col-span-4">
-                  <img
-                    src={project.logo}
-                    alt={`${project.title} emblem`}
-                    className="h-28 w-28 object-contain"
-                  />
-                  <span className="mt-4 font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                    Project Mark
-                  </span>
+        {/* Centered Interactive Slideshow: Real Screenshots + Live Animated Blueprint */}
+        <section
+          className="mt-12"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          <div className="mx-auto max-w-5xl overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[0_24px_60px_rgba(0,0,0,0.22)]">
+            {/* Stage Top Chrome */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
+              <div className="flex items-center gap-3">
+                <ProjectLogoBadge project={project} size="sm" />
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#65AFFF]">
+                    {currentSlide.type === 'blueprint' ? 'Animated Blueprint' : 'Real Screenshot'}
+                  </p>
+                  <p className="text-xs font-medium text-[var(--fg)] sm:text-sm">
+                    {currentSlide.caption}
+                  </p>
                 </div>
-              )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {slides.length > 1 && (
+                  <>
+                    <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+                      {String(activeSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsPlaying((p) => !p)}
+                      aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] transition-colors hover:border-[#65AFFF] hover:text-[#65AFFF]"
+                    >
+                      {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous slide"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] transition-colors hover:border-[#65AFFF] hover:text-[#65AFFF]"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next slide"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] transition-colors hover:border-[#65AFFF] hover:text-[#65AFFF]"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-          )}
+
+            {/* Centered Media Viewport */}
+            <div className="relative flex min-h-[340px] items-center justify-center bg-[var(--bg-subtle)] p-5 sm:min-h-[440px] sm:p-8">
+              <AnimatePresence mode="wait">
+                {currentSlide.type === 'image' ? (
+                  <motion.div
+                    key={currentSlide.id}
+                    initial={reduce ? false : { opacity: 0, scale: 0.98, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, scale: 0.98, y: -10 }}
+                    transition={{ duration: 0.35, ease: EASE_OUT }}
+                    className="group relative flex w-full items-center justify-center"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxSrc(currentSlide.src)}
+                      className="relative max-h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0f1115] shadow-2xl transition-transform duration-300 hover:scale-[1.01]"
+                    >
+                      <img
+                        src={currentSlide.src}
+                        alt={currentSlide.caption}
+                        className="max-h-[420px] w-auto max-w-full object-contain"
+                      />
+                      <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
+                        <Maximize2 className="h-3 w-3 text-[#65AFFF]" />
+                        Expand
+                      </span>
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={currentSlide.id}
+                    initial={reduce ? false : { opacity: 0, scale: 0.98, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, scale: 0.98, y: -10 }}
+                    transition={{ duration: 0.35, ease: EASE_OUT }}
+                    className="w-full"
+                  >
+                    <ProjectBlueprintVisual
+                      kind={project.accentDiagram}
+                      title={project.title}
+                      metric={project.heroMetric}
+                      className="min-h-[340px] sm:min-h-[380px]"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Slide Selector Pills */}
+            {slides.length > 1 && (
+              <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border)] px-5 py-3.5">
+                {slides.map((slide, sIdx) => {
+                  const active = sIdx === activeSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveSlide(sIdx)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-all duration-200 ${
+                        active
+                          ? 'border-[#65AFFF] bg-[#65AFFF]/14 text-[var(--fg)]'
+                          : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] hover:border-[#65AFFF]/50 hover:text-[var(--fg)]'
+                      }`}
+                    >
+                      {slide.type === 'blueprint' && <Cpu className="h-3 w-3 text-[#65AFFF]" />}
+                      {slide.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
 
         {/* Editorial Case Study Narrative */}

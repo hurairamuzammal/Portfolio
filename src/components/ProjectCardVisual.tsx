@@ -1,3 +1,4 @@
+import { siLinux } from 'simple-icons';
 import type { Project } from '../data/projects';
 
 export function ProjectLogoBadge({
@@ -69,7 +70,15 @@ export function ProjectCardHeader({ project }: { project: Project }) {
   );
 }
 
-function LaptopFrame({ children }: { children: React.ReactNode }) {
+function LaptopFrame({
+  children,
+  flush = false,
+  platform
+}: {
+  children: React.ReactNode;
+  flush?: boolean;
+  platform?: Project['platform'];
+}) {
   return (
     <div className="relative mx-auto w-[94%] max-w-[330px] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]">
       {/* Screen lid */}
@@ -78,14 +87,34 @@ function LaptopFrame({ children }: { children: React.ReactNode }) {
         <div className="flex h-3 items-center justify-center bg-[#1b1d22]">
           <span className="h-1 w-1 rounded-full bg-[#444954]" />
         </div>
-        <div className="aspect-[16/10] w-full overflow-hidden bg-[#121418] p-2.5 text-[#f5f5f5]">
+        <div
+          className={`aspect-[16/10] w-full overflow-hidden bg-[#121418] text-[#f5f5f5] ${
+            flush ? 'p-0' : 'p-2.5'
+          }`}
+        >
           {children}
         </div>
       </div>
       {/* Metallic aluminum base lip */}
-      <div className="mx-auto flex h-3 w-[106%] -translate-x-[2.8%] items-center justify-center rounded-b-lg bg-gradient-to-b from-[#454a54] to-[#262930] shadow-md">
+      <div className="relative mx-auto flex h-3.5 w-[106%] -translate-x-[2.8%] items-center justify-center rounded-b-lg bg-gradient-to-b from-[#454a54] to-[#262930] shadow-md">
         <span className="h-0.5 w-12 rounded-full bg-[#181a1f]" />
       </div>
+      {platform === 'linux' && (
+        <span
+          title="Native Linux Desktop Application"
+          className="absolute -bottom-2.5 right-1 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#16191f]/95 px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#f5f5f5] shadow-lg backdrop-blur-md"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5 shrink-0"
+            fill="#FCC624"
+            aria-hidden="true"
+          >
+            <path d={siLinux.path} />
+          </svg>
+          Linux
+        </span>
+      )}
     </div>
   );
 }
@@ -101,8 +130,6 @@ function PhoneFrame({
     <div
       className={`relative overflow-hidden rounded-[22px] border-[3px] border-[#2c2f36] bg-[#121418] shadow-[0_20px_42px_rgba(0,0,0,0.48)] ${className}`}
     >
-      {/* Dynamic Island pill */}
-      <div className="pointer-events-none absolute left-1/2 top-2 z-20 h-1.5 w-8 -translate-x-1/2 rounded-full bg-[#0a0b0d]" />
       <div className="aspect-[9/19] w-full overflow-hidden bg-[#121418]">{children}</div>
     </div>
   );
@@ -329,14 +356,26 @@ export function ProjectCardVisual({ project }: { project: Project }) {
     );
   }
 
+  const laptopScreenshot = screens[0];
+
   return (
     <div className="relative flex h-[220px] w-full items-center justify-center sm:h-[240px]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute h-32 w-56 rounded-full bg-[#65AFFF]/12 blur-2xl"
       />
-      <LaptopFrame>
-        <LaptopScreenContent project={project} />
+      <LaptopFrame flush={Boolean(laptopScreenshot)} platform={project.platform}>
+        {laptopScreenshot ? (
+          <img
+            src={laptopScreenshot}
+            alt={`${project.title} preview screenshot`}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <LaptopScreenContent project={project} />
+        )}
       </LaptopFrame>
     </div>
   );
