@@ -143,7 +143,8 @@ export default function Home() {
   // 0.05 -> 0.52: Core glides smoothly to right-hand position while headline rises on the left
   // 0.52 -> 1.00: Balanced composition holds, then softly yields to Manifesto
   const heroCoreX = useTransform(heroScroll, [0.04, 0.52], ['0vw', '24vw']);
-  const heroCoreScale = useTransform(heroScroll, [0.04, 0.52, 1], [1.06, 0.9, 0.86]);
+  const heroCoreScale = useTransform(heroScroll, [0.04, 0.52, 1], [1.08, 0.92, 0.86]);
+  const heroCoreRotate = useTransform(heroScroll, [0, 0.55, 1], [0, 10, 16]);
   const heroTextOpacity = useTransform(heroScroll, [0.14, 0.46, 0.9, 1], [0, 1, 1, 0.4]);
   const heroTextY = useTransform(heroScroll, [0.14, 0.48], [44, 0]);
   const heroCueOpacity = useTransform(heroScroll, [0, 0.16], [1, 0]);
@@ -226,38 +227,40 @@ export default function Home() {
               </h1>
             </motion.div>
 
-            {/* Centered Architectural B&W Portrait: Starts dead center (x=0), glides smoothly to right on scroll */}
+            {/* Centered 3D Chrome Core: Starts dead center (x=0), glides smoothly to right on scroll */}
             <motion.div
               style={
                 reduce
                   ? undefined
                   : {
                       x: heroCoreX,
-                      scale: heroCoreScale
+                      scale: heroCoreScale,
+                      rotate: heroCoreRotate
                     }
               }
               className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center will-change-transform"
             >
               <div
                 style={{ perspective: '1000px' }}
-                className="flex w-[min(72vw,390px)] items-center justify-center"
+                className="flex w-[min(74vw,430px)] items-center justify-center"
               >
                 <motion.div
                   style={reduce ? undefined : { rotateX: tiltX, rotateY: tiltY }}
                   className="w-full will-change-transform"
                 >
                   <motion.div
-                    initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+                    initial={reduce ? false : { opacity: 0, scale: 0.92 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.85, delay: 0.95, ease: EASE_OUT }}
-                    className="aspect-square w-full overflow-hidden rounded-[28px] border border-[var(--border)] bg-[#141517] shadow-2xl will-change-transform"
+                    className="w-full will-change-transform"
                   >
-                    <img
-                      src="/portrait-bw.webp?v=4"
-                      alt="Muhammad Abu Huraira - Architectural Studio Portrait"
+                    <Parallax3DObject
+                      src="/renders/chrome-neural-core.webp"
+                      alt="3D Liquid-Chrome Neural Core"
+                      showRings={false}
                       fetchPriority="high"
-                      decoding="async"
-                      className="h-full w-full object-cover object-top"
+                      floatDistance={10}
+                      floatDuration={6}
                     />
                   </motion.div>
                 </motion.div>
@@ -374,26 +377,22 @@ export default function Home() {
               </SlideZoomReveal>
             </div>
 
-            {/* Right: 3D Chrome Neural Core (revealed as you scroll into Manifesto) + Craft Badges */}
+            {/* Right: Seamless 1:1 Architectural B&W Portrait + Framing Craft Badges */}
             <div className="relative lg:col-span-5">
               <motion.figure
                 style={reduce ? undefined : { y: portraitY, scale: portraitScale }}
-                className="group relative mx-auto w-full max-w-[430px] will-change-transform"
+                className="group relative mx-auto w-full max-w-[440px] will-change-transform"
               >
-                <div className="relative flex aspect-square items-center justify-center">
-                  <Parallax3DObject
-                    src="/renders/chrome-neural-core.webp"
-                    alt="3D Liquid-Chrome Neural Core"
-                    scrollProgress={manifestoScroll}
-                    showRings={false}
-                    floatDistance={10}
-                    floatDuration={6}
-                    parallaxY={[12, -24]}
-                    parallaxRotate={[-6, 12]}
-                    parallaxScale={[0.94, 1.06]}
+                <div className="relative aspect-square overflow-hidden rounded-[22px] border border-white/15 bg-[#141517] shadow-2xl transition-colors duration-300 group-hover:border-[#7CC4FA]/60">
+                  <img
+                    src="/portrait-bw.webp?v=4"
+                    alt="Muhammad Abu Huraira - Architectural Studio Portrait"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
                   />
                 </div>
-                <figcaption className="mt-2 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5f5f5]/75">
+                <figcaption className="mt-3 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5f5f5]/75">
                   <span className="transition-colors duration-200 group-hover:text-white">{PROFILE.name}</span>
                   <span className="text-[#7CC4FA]">LAHORE · PKT</span>
                 </figcaption>
