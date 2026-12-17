@@ -1,14 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1b1c1e" />
-  <g transform="translate(9, 17) scale(1.18)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="26" fill="#1b1c1e" />
+  <g transform="translate(8, 34) scale(0.51)">
     <path
-      d="M2 20V4L10 14L18 4V20M22 20L28 4L34 20M24 14H32"
+      d="M 22 94 L 22 44 C 22 22, 36 20, 44 35 L 56 61 C 62 74, 70 74, 77 61 L 91 35"
       fill="none"
       stroke="#f5f5f5"
-      stroke-width="2.6"
-      stroke-linecap="square"
-      stroke-linejoin="miter"
+      stroke-width="10.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
     />
-    <circle cx="37.5" cy="5" r="2.4" fill="#65AFFF" />
+    <line
+      x1="103"
+      y1="29"
+      x2="103"
+      y2="94"
+      stroke="#7CC4FA"
+      stroke-width="10.5"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 90 36 C 98 20, 110 21, 117 36 L 142 94"
+      fill="none"
+      stroke="#7CC4FA"
+      stroke-width="10.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <line
+      x1="107"
+      y1="62"
+      x2="188"
+      y2="62"
+      stroke="#f5f5f5"
+      stroke-width="10.5"
+      stroke-linecap="round"
+    />
+    <line
+      x1="188"
+      y1="26"
+      x2="188"
+      y2="94"
+      stroke="#f5f5f5"
+      stroke-width="10.5"
+      stroke-linecap="round"
+    />
+    <circle cx="156" cy="31" r="7.5" fill="#7CC4FA" />
   </g>
 </svg>
