@@ -18,10 +18,10 @@ export function BrandMark({
   className = ''
 }: BrandMarkProps) {
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
+    <span className={`group/brand inline-flex items-center gap-3 ${className}`}>
       <svg
         viewBox="12 16 186 88"
-        className={`${SIZE_MAP[size]} shrink-0`}
+        className={`${SIZE_MAP[size]} shrink-0 overflow-visible`}
         fill="none"
         aria-hidden="true"
       >
@@ -66,7 +66,13 @@ export function BrandMark({
           strokeWidth="8.5"
           strokeLinecap="round"
         />
-        <circle cx="156" cy="31" r="6" fill="#7CC4FA" />
+        <circle
+          cx="156"
+          cy="31"
+          r="6"
+          fill="#7CC4FA"
+          className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/brand:-translate-y-1.5"
+        />
       </svg>
       {showWordmark && (
         <span className="font-display text-xs font-bold uppercase tracking-[0.14em]">

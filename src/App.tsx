@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { SmoothScrollProvider } from './components/SmoothScrollProvider';
 import { Navbar } from './components/Navbar';
 import { CustomCursor } from './components/CustomCursor';
+import { LogoIntroSplash } from './components/LogoIntroSplash';
 import Home from './pages/Home';
 
 const Gallery = lazy(() => import('./pages/Gallery'));
@@ -49,6 +50,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <SmoothScrollProvider>
+          <LogoIntroSplash />
           <CustomCursor />
           <Navbar />
           <AnimatedRoutes />

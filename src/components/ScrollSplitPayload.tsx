@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Parallax3DObject } from './Parallax3DObject';
 
 const TELEMETRY_PILLS = [
@@ -38,24 +38,18 @@ export function ScrollSplitPayload() {
     offset: ['start end', 'end start']
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 150,
-    damping: 26,
-    mass: 0.35
-  });
-
-  // Kinetic background text glides horizontally across the band
-  const textX = useTransform(smoothProgress, [0, 1], ['22%', '-30%']);
-  const pillOpacity = useTransform(smoothProgress, [0.14, 0.34, 0.78, 0.94], [0, 1, 1, 0.2]);
-  const pillScale = useTransform(smoothProgress, [0.14, 0.42, 0.85], [0.9, 1, 0.96]);
-  const pillY1 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[0].offset);
-  const pillY2 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[1].offset);
-  const pillY3 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[2].offset);
-  const pillY4 = useTransform(smoothProgress, [0, 1], TELEMETRY_PILLS[3].offset);
-  const pillX1 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[0].xOffset);
-  const pillX2 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[1].xOffset);
-  const pillX3 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[2].xOffset);
-  const pillX4 = useTransform(smoothProgress, [0.14, 0.48], TELEMETRY_PILLS[3].xOffset);
+  // Kinetic background text glides horizontally across the band (1:1 with Lenis, zero double-spring lag)
+  const textX = useTransform(scrollYProgress, [0, 1], ['22%', '-30%']);
+  const pillOpacity = useTransform(scrollYProgress, [0.14, 0.34, 0.78, 0.94], [0, 1, 1, 0.2]);
+  const pillScale = useTransform(scrollYProgress, [0.14, 0.42, 0.85], [0.9, 1, 0.96]);
+  const pillY1 = useTransform(scrollYProgress, [0, 1], TELEMETRY_PILLS[0].offset);
+  const pillY2 = useTransform(scrollYProgress, [0, 1], TELEMETRY_PILLS[1].offset);
+  const pillY3 = useTransform(scrollYProgress, [0, 1], TELEMETRY_PILLS[2].offset);
+  const pillY4 = useTransform(scrollYProgress, [0, 1], TELEMETRY_PILLS[3].offset);
+  const pillX1 = useTransform(scrollYProgress, [0.14, 0.48], TELEMETRY_PILLS[0].xOffset);
+  const pillX2 = useTransform(scrollYProgress, [0.14, 0.48], TELEMETRY_PILLS[1].xOffset);
+  const pillX3 = useTransform(scrollYProgress, [0.14, 0.48], TELEMETRY_PILLS[2].xOffset);
+  const pillX4 = useTransform(scrollYProgress, [0.14, 0.48], TELEMETRY_PILLS[3].xOffset);
   const pillYs = [pillY1, pillY2, pillY3, pillY4];
   const pillXs = [pillX1, pillX2, pillX3, pillX4];
 

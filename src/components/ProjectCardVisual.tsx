@@ -102,7 +102,7 @@ function LaptopFrame({
       {platform === 'linux' && (
         <span
           title="Native Linux Desktop Application"
-          className="absolute -bottom-2.5 right-1 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#16191f]/95 px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#f5f5f5] shadow-lg backdrop-blur-md"
+          className="absolute -bottom-2.5 right-1 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#16191f]/95 px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#f5f5f5] shadow-md"
         >
           <svg
             viewBox="0 0 24 24"

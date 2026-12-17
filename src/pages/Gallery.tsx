@@ -11,7 +11,7 @@ import {
   useTransform,
   type MotionValue
 } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Grid3X3, Orbit } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Grid3X3, Orbit } from 'lucide-react';
 import { Parallax3DObject } from '../components/Parallax3DObject';
 import { ProjectCardHeader, ProjectCardVisual, ProjectLogoBadge } from '../components/ProjectCardVisual';
 import { scrollToTarget } from '../components/SmoothScrollProvider';
@@ -68,7 +68,7 @@ const CorridorPlate = memo(function CorridorPlate({
     >
       <Link
         to={`/gallery/${project.slug}`}
-        className={`group relative block overflow-hidden rounded-[28px] border bg-[var(--bg-elevated)]/92 text-[var(--fg)] backdrop-blur-xl transition-all duration-300 ${
+        className={`group relative block overflow-hidden rounded-[28px] border bg-[var(--bg-elevated)]/95 text-[var(--fg)] transition-[transform,border-color,box-shadow] duration-300 ${
           isFocused
             ? 'border-[#65AFFF]/65 shadow-[0_36px_90px_rgba(0,0,0,0.42),0_0_40px_rgba(101,175,255,0.16)]'
             : 'border-[var(--border)] shadow-2xl'
@@ -150,7 +150,20 @@ export default function Gallery() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  const galleryHeroRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: galleryHeroScroll } = useScroll({
+    target: galleryHeroRef,
+    offset: ['start start', 'end end']
+  });
+
+  const torusX = useTransform(galleryHeroScroll, [0.04, 0.55], ['0vw', '28vw']);
+  const torusScale = useTransform(galleryHeroScroll, [0.04, 0.55, 1], [1.14, 0.76, 0.7]);
+  const torusRotate = useTransform(galleryHeroScroll, [0, 0.6, 1], [0, 14, 22]);
+  const galleryIntroOpacity = useTransform(galleryHeroScroll, [0.14, 0.48], [0, 1]);
+  const galleryIntroY = useTransform(galleryHeroScroll, [0.14, 0.5], [40, 0]);
+  const galleryCueOpacity = useTransform(galleryHeroScroll, [0, 0.16], [1, 0]);
 
   // Pointer-driven 3D camera look-around (zero React re-renders)
   const rawCamX = useMotionValue(0);
@@ -186,27 +199,21 @@ export default function Gallery() {
     offset: ['start start', 'end end']
   });
 
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 165,
-    damping: 28,
-    mass: 0.35
-  });
-
   const camZ = useTransform(
-    smoothScroll,
+    scrollYProgress,
     [0, 1],
     [-480, Math.max(0, count - 1) * EXHIBIT_SPACING + 120]
   );
   const sceneTransform = useMotionTemplate`rotateX(${camTiltX}deg) rotateY(${camTiltY}deg) translateZ(${camZ}px)`;
-  const floorBackgroundY = useTransform(smoothScroll, [0, 1], ['0px', '320px']);
+  const floorBackgroundY = useTransform(scrollYProgress, [0, 1], ['0px', '320px']);
 
-  useMotionValueEvent(smoothScroll, 'change', (v) => {
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
     if (count <= 1) {
-      setActiveIndex(0);
+      setActiveIndex((prev) => (prev === 0 ? prev : 0));
       return;
     }
     const next = Math.min(count - 1, Math.max(0, Math.round(v * (count - 1))));
-    setActiveIndex(next);
+    setActiveIndex((prev) => (prev === next ? prev : next));
   });
 
   useEffect(() => {
@@ -253,84 +260,133 @@ export default function Gallery() {
   const activeGlow = currentProject ? CATEGORY_GLOW[currentProject.category] : 'rgba(101, 175, 255, 0.2)';
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-20 text-[var(--fg)] transition-colors duration-300">
-      {/* Gallery Header with 3D Chrome Mobius Sculpture */}
-      <section className="relative overflow-hidden border-b border-[var(--border)] py-12 md:py-16">
-        <div className="editorial-container relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#65AFFF]">
-              <span>EXHIBITION HALL</span>
-              <span>·</span>
-              <span>{filteredProjects.length} CURATED SYSTEMS</span>
-            </div>
-            <h1 className="mt-3 font-display text-[clamp(3rem,8vw,6.8rem)] font-bold uppercase leading-[0.88] tracking-[-0.045em]">
-              Project Gallery
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)] md:text-base">
-              Walk the 3D exhibition hall or switch to the index grid. Move your pointer to pan the camera and click any monolith to inspect its architecture, benchmarks, and source code.
-            </p>
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-300">
+      {/* Centered 3D Chrome Mobius Opening Runway:
+          Loads with ONLY the 3D Mobius Torus centered; wheel scrolling smoothly
+          moves it to its right-side header position while revealing Gallery controls. */}
+      <section
+        ref={galleryHeroRef}
+        className={`relative border-b border-[var(--border)] bg-[var(--bg)] ${
+          reducedMotion ? 'min-h-[100dvh] pt-24' : 'h-[195vh]'
+        }`}
+      >
+        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-center overflow-hidden pt-16">
+          <div className="editorial-container relative flex h-full w-full items-center">
+            {/* Left Gallery Heading + Filters: Reveals smoothly as you scroll */}
+            <motion.div
+              style={reducedMotion ? undefined : { opacity: galleryIntroOpacity, y: galleryIntroY }}
+              className="relative z-20 max-w-2xl will-change-transform lg:w-[62%]"
+            >
+              <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#7CC4FA]">
+                <span>EXHIBITION HALL</span>
+                <span>·</span>
+                <span>{filteredProjects.length} CURATED SYSTEMS</span>
+              </div>
+              <h1 className="mt-4 font-display text-[clamp(2.8rem,7vw,6rem)] font-bold uppercase leading-[0.92] tracking-[-0.04em]">
+                Project Gallery
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[var(--fg-muted)] md:text-base">
+                Walk the 3D exhibition hall or switch to the index grid. Move your pointer to pan the camera and click any monolith to inspect its architecture, benchmarks, and source code.
+              </p>
+
+              {/* Filter & View Mode Toolbar */}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {PROJECT_CATEGORIES.map((category) => {
+                    const active = selectedCategory === category;
+                    return (
+                      <motion.button
+                        key={category}
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`cursor-pointer rounded-full border px-4 py-1.5 font-display text-xs uppercase tracking-wider transition-colors ${
+                          active
+                            ? 'border-[#7CC4FA] bg-[#7CC4FA] font-semibold text-[#1b1c1e]'
+                            : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-[#7CC4FA] hover:text-[var(--fg)]'
+                        }`}
+                      >
+                        {category}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('walk')}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
+                      viewMode === 'walk'
+                        ? 'bg-[#7CC4FA] font-semibold text-[#1b1c1e]'
+                        : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    }`}
+                  >
+                    <Orbit className="h-3.5 w-3.5" />
+                    3D Walk
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
+                      viewMode === 'grid'
+                        ? 'bg-[#7CC4FA] font-semibold text-[#1b1c1e]'
+                        : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    }`}
+                  >
+                    <Grid3X3 className="h-3.5 w-3.5" />
+                    Index Grid
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Centered 3D Mobius Sculpture: Starts dead center, glides right on wheel scroll */}
+            <motion.div
+              style={
+                reducedMotion
+                  ? undefined
+                  : { x: torusX, scale: torusScale, rotate: torusRotate }
+              }
+              className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center will-change-transform"
+            >
+              <div className="w-[min(70vw,360px)]">
+                <Parallax3DObject
+                  src="/renders/chrome-torus-contact.webp"
+                  alt="3D Liquid-Chrome Mobius Sculpture"
+                  showRings={false}
+                  fetchPriority="high"
+                  floatDistance={10}
+                  floatDuration={5.8}
+                />
+              </div>
+            </motion.div>
           </div>
 
-          <div className="hidden w-56 shrink-0 text-[var(--fg)] lg:block">
-            <Parallax3DObject
-              src="/renders/chrome-torus-contact.webp"
-              alt="3D Liquid-Chrome Mobius Sculpture"
-              showRings={false}
-              floatDistance={10}
-              floatDuration={5.8}
-            />
-          </div>
-        </div>
-
-        {/* Filter & View Mode Toolbar */}
-        <div className="editorial-container relative z-10 mt-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2">
-            {PROJECT_CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <motion.button
-                  key={category}
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 font-display text-xs uppercase tracking-wider transition-colors ${
-                    active
-                      ? 'border-[#65AFFF] bg-[#65AFFF] font-semibold text-[#1b1c1e]'
-                      : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-[#65AFFF] hover:text-[var(--fg)]'
-                  }`}
-                >
-                  {category}
-                </motion.button>
-              );
-            })}
-          </div>
-
-          <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] p-1">
+          {/* Minimal Scroll Cue */}
+          <motion.div
+            style={reducedMotion ? undefined : { opacity: galleryCueOpacity }}
+            className="absolute inset-x-0 bottom-7 z-30 flex justify-center will-change-transform"
+          >
             <button
               type="button"
-              onClick={() => setViewMode('walk')}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
-                viewMode === 'walk'
-                  ? 'bg-[#65AFFF] font-semibold text-[#1b1c1e]'
-                  : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
-              }`}
+              onClick={() => scrollToTarget(window.innerHeight * 0.68, { duration: 0.95 })}
+              className="group inline-flex cursor-pointer flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
             >
-              <Orbit className="h-3.5 w-3.5" />
-              3D Walk
+              <span>SCROLL</span>
+              <motion.span
+                animate={reducedMotion ? undefined : { y: [0, 5, 0] }}
+                transition={
+                  reducedMotion
+                    ? undefined
+                    : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                }
+                className="will-change-transform"
+              >
+                <ArrowDown className="h-3.5 w-3.5 text-[#7CC4FA]" />
+              </motion.span>
             </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
-                viewMode === 'grid'
-                  ? 'bg-[#65AFFF] font-semibold text-[#1b1c1e]'
-                  : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
-              }`}
-            >
-              <Grid3X3 className="h-3.5 w-3.5" />
-              Index Grid
-            </button>
-          </div>
+          </motion.div>
         </div>
       </section>
 

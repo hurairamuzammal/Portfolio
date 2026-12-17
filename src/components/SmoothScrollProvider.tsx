@@ -68,10 +68,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     if (reduceMotion) return;
 
     const lenis = new Lenis({
-      duration: 0.85,
-      wheelMultiplier: 1.12,
-      smoothWheel: true,
-      easing: (t) => 1 - Math.pow(1 - t, 4)
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      smoothWheel: true
     });
 
     lenisRef.current = lenis;

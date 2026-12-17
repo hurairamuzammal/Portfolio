@@ -1,6 +1,5 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { SCROLL_SPRING } from './ScrollStage';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 const GOALS_PILLARS = [
   {
@@ -29,12 +28,13 @@ export function GoalsInterlude() {
     offset: ['start end', 'end start']
   });
 
-  const smooth = useSpring(scrollYProgress, SCROLL_SPRING);
-  const sculptureY = useTransform(smooth, [0, 0.55, 1], ['34vh', '-2vh', '-12vh']);
-  const sculptureScale = useTransform(smooth, [0, 0.55, 1], [0.8, 1.04, 1.08]);
-  const sculptureRotate = useTransform(smooth, [0, 1], [-10, 8]);
-  const wordScale = useTransform(smooth, [0, 0.55, 1], [0.92, 1, 1.04]);
-  const wordOpacity = useTransform(smooth, [0.05, 0.35, 0.85, 1], [0.15, 0.95, 0.95, 0.3]);
+  // 1:1 Lenis-driven GPU transforms (zero double-spring lag, zero drop-shadow repaints)
+  const sculptureY = useTransform(scrollYProgress, [0, 0.55, 1], ['28vh', '-2vh', '-14vh']);
+  const sculptureScale = useTransform(scrollYProgress, [0, 0.55, 1], [0.84, 1.04, 1.08]);
+  const sculptureRotate = useTransform(scrollYProgress, [0, 1], [-10, 10]);
+  const wordLeftX = useTransform(scrollYProgress, [0, 0.5, 1], ['4vw', '0vw', '-5vw']);
+  const wordRightX = useTransform(scrollYProgress, [0, 0.5, 1], ['-4vw', '0vw', '5vw']);
+  const wordOpacity = useTransform(scrollYProgress, [0.05, 0.35, 0.85, 1], [0.15, 0.95, 0.95, 0.25]);
 
   return (
     <section
@@ -45,17 +45,28 @@ export function GoalsInterlude() {
       <div className="editorial-container">
         <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg-muted)]">
           <span>02.5 · NORTH STAR</span>
-          <span className="text-[#65AFFF]">CHROME CORE · GLASS PRECISION</span>
+          <span className="text-[#7CC4FA]">CHROME CORE · GLASS PRECISION</span>
         </div>
 
-        {/* Giant GOALS Display Word Behind Rising 3D Chrome Neural Core */}
+        {/* Giant Split-Drift GOALS Display Word Opening Around Rising 3D Core */}
         <div className="relative my-8 flex min-h-[340px] items-center justify-center overflow-hidden py-8 sm:min-h-[440px] md:min-h-[520px]">
           <motion.div
             aria-hidden="true"
-            style={reduce ? undefined : { scale: wordScale, opacity: wordOpacity }}
-            className="pointer-events-none select-none text-center font-display text-[22vw] font-bold uppercase leading-[0.82] tracking-[-0.06em] text-[var(--fg)] will-change-transform md:text-[18vw]"
+            style={reduce ? undefined : { opacity: wordOpacity }}
+            className="pointer-events-none flex select-none items-center justify-center font-display text-[22vw] font-bold uppercase leading-[0.82] tracking-[-0.06em] text-[var(--fg)] md:text-[18vw]"
           >
-            GOALS
+            <motion.span
+              style={reduce ? undefined : { x: wordLeftX }}
+              className="inline-block will-change-transform"
+            >
+              GO
+            </motion.span>
+            <motion.span
+              style={reduce ? undefined : { x: wordRightX }}
+              className="inline-block will-change-transform"
+            >
+              ALS
+            </motion.span>
           </motion.div>
 
           <motion.div
@@ -71,7 +82,7 @@ export function GoalsInterlude() {
               alt="3D Liquid-Chrome Neural Core with Cobalt Glass Torus"
               loading="lazy"
               decoding="async"
-              className="h-auto w-full object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.28)]"
+              className="h-auto w-full object-contain"
             />
           </motion.div>
         </div>

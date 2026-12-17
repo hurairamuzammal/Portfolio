@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -28,10 +28,9 @@ export function ScrollZoomSection({ children, id, className = '' }: ScrollZoomSe
     offset: ['start end', 'start 0.3']
   });
 
-  const smooth = useSpring(scrollYProgress, SCROLL_SPRING);
-  const scale = useTransform(smooth, [0, 1], [0.945, 1]);
-  const y = useTransform(smooth, [0, 1], [42, 0]);
-  const opacity = useTransform(smooth, [0, 1], [0.45, 1]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.96, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [32, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.55, 1]);
 
   return (
     <section ref={ref} id={id} className={`overflow-x-clip ${className}`}>
@@ -72,10 +71,14 @@ export function SlideZoomReveal({
 
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, scale: 0.965, ...initialOffset }}
-      whileInView={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+      initial={
+        reduce
+          ? false
+          : { opacity: 0, clipPath: 'inset(0 0 14% 0)', ...initialOffset }
+      }
+      whileInView={{ opacity: 1, clipPath: 'inset(0 0 0% 0)', x: 0, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, delay, ease: EASE_OUT }}
+      transition={{ duration: 0.62, delay, ease: EASE_OUT }}
       className={`will-change-transform ${className}`}
     >
       {children}

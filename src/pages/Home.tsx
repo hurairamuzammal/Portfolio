@@ -24,14 +24,14 @@ import {
 import { Parallax3DObject } from '../components/Parallax3DObject';
 import { ScrollSplitPayload } from '../components/ScrollSplitPayload';
 import { EditorialButton } from '../components/EditorialButton';
-import { RotatingBadge } from '../components/RotatingBadge';
+import { InlineRevealMedia } from '../components/InlineRevealMedia';
 import { ProjectCardHeader, ProjectCardVisual } from '../components/ProjectCardVisual';
 import { ResumeMenuButton } from '../components/ResumeMenuButton';
 import { BrandMark } from '../components/BrandMark';
 import { GoalsInterlude } from '../components/GoalsInterlude';
 import { HowIWorkSection } from '../components/HowIWorkSection';
 import { LiveClock } from '../components/LiveClock';
-import { SCROLL_SPRING, ScrollZoomSection, SlideZoomReveal } from '../components/ScrollStage';
+import { ScrollZoomSection, SlideZoomReveal } from '../components/ScrollStage';
 import { SectionHeader } from '../components/SectionHeader';
 import { scrollToTarget } from '../components/SmoothScrollProvider';
 import { TechStackSection } from '../components/TechStackSection';
@@ -41,23 +41,24 @@ import { FEATURED_PROJECTS, PROJECTS } from '../data/projects';
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const HERO_CYCLES = [
-  'MODELS & AGENTS',
-  'AI SYSTEMS',
-  'GROUNDED RAG',
+  'AI MODELS',
+  'AI AGENTS',
+  'RAG SYSTEMS',
   'FLUTTER APPS',
   'FULL-STACK AI'
 ] as const;
 
-const HERO_TICKER = [
-  'AI / ML ENGINEERING',
-  'MODEL FINE-TUNING (LORA / GRPO)',
-  'AUTONOMOUS AI AGENTS',
-  'CLINICAL RAG SYSTEMS',
-  'FLUTTER MOBILE & DESKTOP',
-  'NEXT.JS & FASTAPI',
-  'ON-DEVICE TFLITE',
-  'PYTORCH & HUGGING FACE'
-];
+const MANIFESTO_AI_FRAMES = [
+  '/renders/obsidian-ai-capsule.webp',
+  '/renders/chrome-neural-core.webp',
+  '/portrait-bw.webp?v=4'
+] as const;
+
+const MANIFESTO_APP_FRAMES = [
+  '/projects/notlyfe/banner.webp',
+  '/projects/fieldquote/app-mockup.webp',
+  '/projects/lumen/screen-month.webp'
+] as const;
 
 const COL_LEFT = FEATURED_PROJECTS.filter((_, i) => i % 3 === 0);
 const COL_MID = FEATURED_PROJECTS.filter((_, i) => i % 3 === 1);
@@ -72,7 +73,6 @@ export default function Home() {
   const reduce = useReducedMotion();
 
   const [cycleIndex, setCycleIndex] = useState(0);
-  const [heroVisualMode, setHeroVisualMode] = useState<'3d' | 'portrait'>('3d');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   // Pointer-driven 3D tilt for hero visual stage (zero React re-renders)
@@ -115,7 +115,7 @@ export default function Home() {
 
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
-    offset: ['start start', 'end start']
+    offset: ['start start', 'end end']
   });
 
   const { scrollYProgress: manifestoScroll } = useScroll({
@@ -138,469 +138,289 @@ export default function Home() {
     offset: ['start end', 'end end']
   });
 
-  const smoothHero = useSpring(heroScroll, SCROLL_SPRING);
-  const heroExitScale = useTransform(smoothHero, [0, 1], [1, 0.94]);
-  const heroExitY = useTransform(smoothHero, [0, 1], [0, -34]);
-  const heroExitOpacity = useTransform(smoothHero, [0, 0.88, 1], [1, 0.55, 0.35]);
+  // Sticky 210vh Hero Choreography:
+  // 0.00 -> 0.05: 3D Chrome Core alone in dead center
+  // 0.05 -> 0.52: Core glides smoothly to right-hand position while headline rises on the left
+  // 0.52 -> 1.00: Balanced composition holds, then softly yields to Manifesto
+  const heroCoreX = useTransform(heroScroll, [0.04, 0.52], ['0vw', '24vw']);
+  const heroCoreScale = useTransform(heroScroll, [0.04, 0.52, 1], [1.06, 0.9, 0.86]);
+  const heroTextOpacity = useTransform(heroScroll, [0.14, 0.46, 0.9, 1], [0, 1, 1, 0.4]);
+  const heroTextY = useTransform(heroScroll, [0.14, 0.48], [44, 0]);
+  const heroCueOpacity = useTransform(heroScroll, [0, 0.16], [1, 0]);
 
-  const smoothManifesto = useSpring(manifestoScroll, SCROLL_SPRING);
-  const portraitY = useTransform(smoothManifesto, [0, 1], [36, -36]);
-  const portraitScale = useTransform(smoothManifesto, [0, 0.5, 1], [0.95, 1.02, 0.99]);
-  const manifestoTextX = useTransform(smoothManifesto, [0, 1], [-14, 14]);
-  const portraitPillLeftY = useTransform(smoothManifesto, [0, 1], [22, -24]);
-  const portraitPillRightY = useTransform(smoothManifesto, [0, 1], [-18, 22]);
+  const portraitY = useTransform(manifestoScroll, [0, 1], [32, -32]);
+  const portraitScale = useTransform(manifestoScroll, [0, 0.5, 1], [0.96, 1.02, 0.99]);
+  const manifestoTextX = useTransform(manifestoScroll, [0, 1], [-10, 10]);
+  const portraitPillLeftY = useTransform(manifestoScroll, [0, 1], [20, -20]);
+  const portraitPillRightY = useTransform(manifestoScroll, [0, 1], [-16, 18]);
 
-  const smoothWorks = useSpring(worksScroll, SCROLL_SPRING);
-  const col1Y = useTransform(smoothWorks, [0, 1], [24, -24]);
-  const col2Y = useTransform(smoothWorks, [0, 1], [-18, 22]);
-  const col3Y = useTransform(smoothWorks, [0, 1], [30, -26]);
+  const col1Y = useTransform(worksScroll, [0, 1], [20, -20]);
+  const col2Y = useTransform(worksScroll, [0, 1], [-16, 18]);
+  const col3Y = useTransform(worksScroll, [0, 1], [24, -22]);
 
-  const expSpineScaleY = useSpring(expScroll, { stiffness: 180, damping: 28, mass: 0.3 });
+  const expSpineScaleY = expScroll;
 
-  const footerRevealProgress = useSpring(footerScroll, SCROLL_SPRING);
-  const pageCurtainScale = useTransform(footerRevealProgress, [0, 1], [1, 0.942]);
-  const pageCurtainY = useTransform(footerRevealProgress, [0, 1], [0, -18]);
-  const footerZoomScale = useTransform(footerRevealProgress, [0, 1], [0.9, 1]);
-  const footerLiftY = useTransform(footerRevealProgress, [0, 1], [72, 0]);
-  const footerRevealOpacity = useTransform(footerRevealProgress, [0, 0.75, 1], [0.25, 0.95, 1]);
-  const footerHeadlineY = useTransform(footerRevealProgress, [0, 1], [34, 0]);
-  const footerHeadlineScale = useTransform(footerRevealProgress, [0, 1], [0.95, 1]);
-  const footerBadgeY = useTransform(footerRevealProgress, [0, 1], [-20, 0]);
-  const footerGridY = useTransform(footerRevealProgress, [0, 1], [24, 0]);
-  const footerSculptureY = useTransform(footerRevealProgress, [0, 1], [115, 0]);
-  const footerSculptureRotate = useTransform(footerRevealProgress, [0, 1], [-16, 6]);
-  const footerSculptureScale = useTransform(footerRevealProgress, [0, 1], [0.82, 1]);
-  const footerSculptureOpacity = useTransform(footerRevealProgress, [0, 0.7, 1], [0, 0.78, 0.95]);
+  const pageCurtainScale = useTransform(footerScroll, [0, 1], [1, 0.945]);
+  const pageCurtainY = useTransform(footerScroll, [0, 1], [0, -16]);
+  const footerZoomScale = useTransform(footerScroll, [0, 1], [0.92, 1]);
+  const footerLiftY = useTransform(footerScroll, [0, 1], [64, 0]);
+  const footerRevealOpacity = useTransform(footerScroll, [0, 0.75, 1], [0.25, 0.95, 1]);
+  const footerHeadlineY = useTransform(footerScroll, [0, 1], [30, 0]);
+  const footerHeadlineScale = useTransform(footerScroll, [0, 1], [0.96, 1]);
+  const footerBadgeY = useTransform(footerScroll, [0, 1], [-18, 0]);
+  const footerGridY = useTransform(footerScroll, [0, 1], [20, 0]);
+  const footerSculptureY = useTransform(footerScroll, [0, 1], [100, 0]);
+  const footerSculptureRotate = useTransform(footerScroll, [0, 1], [-14, 6]);
+  const footerSculptureScale = useTransform(footerScroll, [0, 1], [0.85, 1]);
+  const footerSculptureOpacity = useTransform(footerScroll, [0, 0.7, 1], [0, 0.8, 0.95]);
 
-  const manifestoOpacity1 = useTransform(smoothManifesto, [0.05, 0.25], [0.28, 1]);
-  const manifestoOpacity2 = useTransform(smoothManifesto, [0.12, 0.34], [0.24, 1]);
-  const manifestoOpacity3 = useTransform(smoothManifesto, [0.18, 0.42], [0.22, 1]);
-  const manifestoOpacity4 = useTransform(smoothManifesto, [0.24, 0.5], [0.2, 1]);
+  const manifestoOpacity1 = useTransform(manifestoScroll, [0.04, 0.22], [0.22, 1]);
+  const manifestoOpacity2 = useTransform(manifestoScroll, [0.1, 0.3], [0.2, 1]);
+  const manifestoOpacity3 = useTransform(manifestoScroll, [0.16, 0.38], [0.18, 1]);
+  const manifestoOpacity4 = useTransform(manifestoScroll, [0.22, 0.46], [0.18, 1]);
 
   return (
     <main className="relative bg-[#65AFFF] text-[var(--fg)]">
-      {/* 1. LIVELY PORTFOLIO HERO (direct child of <main> so sticky sections below work cleanly) */}
+      {/* 1. DANILO-STYLE CENTERED 3D OBJECT HERO RUNWAY
+           Loads with ONLY the 3D Chrome Core dead center; wheel scrolling smoothly
+           glides it to its right-side position while revealing the headline on the left. */}
       <section
         ref={heroRef}
         id="hero"
         onPointerMove={handleHeroPointerMove}
         onPointerLeave={handleHeroPointerLeave}
-        className="relative z-20 flex min-h-[100dvh] flex-col justify-between overflow-hidden border-b border-[var(--border)] bg-[var(--bg)] pt-20 transition-colors duration-300 md:pt-24"
+        className={`relative z-20 border-b border-[var(--border)] bg-[var(--bg)] transition-colors duration-300 ${
+          reduce ? 'min-h-[100dvh]' : 'h-[210vh]'
+        }`}
       >
-          {/* Top Telemetry Strip */}
-          <div className="editorial-container relative z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)]/70 py-3.5">
-            <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg-muted)]">
-              <span className="inline-flex items-center gap-2 text-[var(--fg)]">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#65AFFF] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#65AFFF]" />
-                </span>
-                OPEN FOR AI / ML & FLUTTER ROLES
-              </span>
-              <span className="hidden sm:inline">·</span>
-              <span className="hidden sm:inline">BUILDING SINCE — Y:2022</span>
-            </div>
+        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-center overflow-hidden pt-16">
+          <div className="editorial-container relative flex h-full w-full items-center">
+            {/* Left Headline: Hidden at scroll=0, glides cleanly into place as you scroll */}
+            <motion.div
+              style={reduce ? undefined : { opacity: heroTextOpacity, y: heroTextY }}
+              className="relative z-20 max-w-2xl will-change-transform lg:w-[58%]"
+            >
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--fg-muted)]">
+                AI / ML ENGINEER · FLUTTER DEVELOPER
+              </p>
 
-            <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg-muted)]">
-              <span className="hidden md:inline">31.52°N 74.36°E</span>
-              <span className="hidden md:inline">·</span>
-              <LiveClock />
-              <span>·</span>
-              <span className="text-[var(--fg)]">{PROJECTS.length} SHIPPED SYSTEMS</span>
-            </div>
-          </div>
+              <h1 className="mt-6 space-y-3 font-display text-[clamp(2.35rem,5.1vw,5rem)] font-bold uppercase leading-[1.08] tracking-[-0.03em] text-[var(--fg)]">
+                <span className="block whitespace-nowrap">FINE-TUNING AI</span>
 
-          {/* Center Split Asymmetric Portfolio Stage */}
-          <motion.div
-            style={
-              reduce
-                ? undefined
-                : { scale: heroExitScale, y: heroExitY, opacity: heroExitOpacity }
-            }
-            className="editorial-container relative z-20 my-auto grid grid-cols-1 items-center gap-10 py-8 will-change-transform lg:grid-cols-12 lg:gap-8 lg:py-10"
-          >
-            {/* Left / Main Column */}
-            <div className="lg:col-span-7">
-              <motion.p
-                initial={reduce ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE_OUT }}
-                className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg-muted)]"
-              >
-                {PROFILE.name} · AI / ML ENGINEER & FLUTTER DEVELOPER
-              </motion.p>
-
-              <h1 className="mt-4 font-display text-[clamp(2.6rem,6.4vw,5.8rem)] font-bold uppercase leading-[0.9] tracking-[-0.045em] text-[var(--fg)]">
-                <motion.span
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.05, ease: EASE_OUT }}
-                  className="block"
-                >
-                  FINE-TUNING AI
-                </motion.span>
-
-                <span className="relative my-1 block h-[1.06em] overflow-hidden text-[#65AFFF]">
-                  <AnimatePresence mode="wait">
+                <span className="relative block h-[1.18em] overflow-hidden text-[#7CC4FA]">
+                  <AnimatePresence initial={false}>
                     <motion.span
                       key={HERO_CYCLES[cycleIndex]}
-                      initial={reduce ? false : { y: '80%', opacity: 0 }}
+                      initial={reduce ? false : { y: '108%', opacity: 0 }}
                       animate={{ y: '0%', opacity: 1 }}
-                      exit={reduce ? undefined : { y: '-80%', opacity: 0 }}
-                      transition={{ duration: 0.38, ease: EASE_OUT }}
-                      className="block will-change-transform"
+                      exit={reduce ? undefined : { y: '-108%', opacity: 0 }}
+                      transition={{ duration: 0.52, ease: EASE_OUT }}
+                      className="absolute inset-x-0 top-0 block whitespace-nowrap will-change-transform"
                     >
                       {HERO_CYCLES[cycleIndex]}
                     </motion.span>
                   </AnimatePresence>
                 </span>
 
-                <motion.span
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.12, ease: EASE_OUT }}
-                  className="block"
-                >
-                  BUILT TO SHIP.
-                </motion.span>
+                <span className="block whitespace-nowrap">BUILT TO SHIP.</span>
               </h1>
-
-            <motion.p
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.18, ease: EASE_OUT }}
-              className="mt-5 max-w-xl text-base leading-relaxed text-[var(--fg-muted)] md:text-lg"
-            >
-              {PROFILE.bioLead}
-            </motion.p>
-
-            {/* Primary Pill CTAs */}
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: EASE_OUT }}
-              className="mt-6 flex flex-wrap items-center gap-3"
-            >
-              <EditorialButton label="Explore 3D Gallery" to="/gallery" />
-              <EditorialButton
-                label="Get in Touch"
-                onClick={() => scrollToTarget('bottom')}
-              />
             </motion.div>
 
-            {/* Quick-Index Rail */}
+            {/* Centered Architectural B&W Portrait: Starts dead center (x=0), glides smoothly to right on scroll */}
             <motion.div
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3, ease: EASE_OUT }}
-              className="mt-7 flex flex-wrap items-center gap-5 border-t border-[var(--border)]/70 pt-5 font-mono text-xs uppercase tracking-[0.14em]"
+              style={
+                reduce
+                  ? undefined
+                  : {
+                      x: heroCoreX,
+                      scale: heroCoreScale
+                    }
+              }
+              className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center will-change-transform"
             >
-              <Link to="/gallery" className="hover-text-shift inline-flex items-center gap-1.5 text-[var(--fg)]">
-                <span className="text-[#65AFFF]">&gt;</span> {PROJECTS.length} PROJECTS
-              </Link>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('#process', { offset: -12 })}
-                className="hover-text-shift inline-flex cursor-pointer items-center gap-1.5 text-[var(--fg)]"
+              <div
+                style={{ perspective: '1000px' }}
+                className="flex w-[min(72vw,390px)] items-center justify-center"
               >
-                <span className="text-[#65AFFF]">~</span> PROCESS
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('#experience', { offset: -72 })}
-                className="hover-text-shift inline-flex cursor-pointer items-center gap-1.5 text-[var(--fg)]"
-              >
-                <span className="text-[#65AFFF]">#</span> FLIGHT LOG
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('bottom')}
-                className="hover-text-shift inline-flex cursor-pointer items-center gap-1.5 text-[var(--fg)]"
-              >
-                <span className="text-[#65AFFF]">@</span> CONTACT
-              </button>
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover-text-shift inline-flex items-center gap-1 text-[var(--fg)]"
-              >
-                <span className="text-[#65AFFF]">↗</span> GITHUB
-              </a>
+                <motion.div
+                  style={reduce ? undefined : { rotateX: tiltX, rotateY: tiltY }}
+                  className="w-full will-change-transform"
+                >
+                  <motion.div
+                    initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.85, delay: 0.95, ease: EASE_OUT }}
+                    className="aspect-square w-full overflow-hidden rounded-[28px] border border-[var(--border)] bg-[#141517] shadow-2xl will-change-transform"
+                  >
+                    <img
+                      src="/portrait-bw.webp?v=4"
+                      alt="Muhammad Abu Huraira - Architectural Studio Portrait"
+                      fetchPriority="high"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </motion.div>
+                </motion.div>
+              </div>
             </motion.div>
           </div>
 
-          {/* Right Visual Stage: Interactive 3D Space Explorer / Portrait Toggle */}
-          <div className="relative flex flex-col items-center lg:col-span-5">
-            <div className="relative z-30 mb-3 inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] p-1 shadow-sm">
-              <button
-                type="button"
-                onClick={() => setHeroVisualMode('3d')}
-                className={`cursor-pointer rounded-full px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${
-                  heroVisualMode === '3d'
-                    ? 'bg-[#65AFFF] font-semibold text-[#1b1c1e]'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
-                }`}
-              >
-                3D Explorer
-              </button>
-              <button
-                type="button"
-                onClick={() => setHeroVisualMode('portrait')}
-                className={`cursor-pointer rounded-full px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${
-                  heroVisualMode === 'portrait'
-                    ? 'bg-[#65AFFF] font-semibold text-[#1b1c1e]'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
-                }`}
-              >
-                Portrait
-              </button>
-            </div>
-
-            <div style={{ perspective: '1000px' }} className="relative flex w-full max-w-[400px] items-center justify-center">
-              <motion.div
-                style={reduce ? undefined : { rotateX: tiltX, rotateY: tiltY }}
-                className="relative w-full will-change-transform"
-              >
-                <AnimatePresence mode="wait">
-                  {heroVisualMode === '3d' ? (
-                    <motion.div
-                      key="hero-3d"
-                      initial={reduce ? false : { opacity: 0, y: 80, scale: 0.88, rotate: -6 }}
-                      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                      exit={reduce ? undefined : { opacity: 0, y: 40, scale: 0.92 }}
-                      transition={{ duration: 0.85, ease: EASE_OUT }}
-                      className="relative mx-auto w-[min(78vw,400px)] text-[var(--fg)]"
-                    >
-                      <Parallax3DObject
-                        src="/renders/chrome-neural-core.webp"
-                        alt="3D Liquid-Chrome Neural Core with Cobalt Glass Torus"
-                        scrollProgress={heroScroll}
-                        showRings={false}
-                        fetchPriority="high"
-                        floatDistance={10}
-                        floatDuration={5.8}
-                        parallaxY={[0, -40]}
-                        parallaxRotate={[-4, 9]}
-                        parallaxScale={[1, 1.08]}
-                      />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="hero-portrait"
-                      initial={reduce ? false : { opacity: 0, scale: 0.94 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={reduce ? undefined : { opacity: 0, scale: 0.94 }}
-                      transition={{ duration: 0.28, ease: EASE_OUT }}
-                      className="mx-auto aspect-square w-[min(76vw,360px)] overflow-hidden rounded-[22px] border border-[var(--border)] bg-[#141517] shadow-2xl"
-                    >
-                      <img
-                        src="/portrait-bw.webp?v=4"
-                        alt="Muhammad Abu Huraira"
-                        className="h-full w-full object-cover"
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-
-              <button
-                type="button"
-                onClick={() => scrollToTarget('#manifesto', { offset: -64 })}
-                className="hover-fluid absolute -left-4 top-6 z-30 hidden cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-md sm:inline-flex"
-              >
-                AI / ML Engineer
-              </button>
-              <Link
-                to="/gallery/localcua"
-                className="hover-fluid absolute -right-4 top-14 z-30 hidden rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-md sm:inline-flex"
-              >
-                Model Fine-Tuning
-              </Link>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('#orbital-ai', { offset: -64 })}
-                className="hover-fluid absolute -right-3 bottom-16 z-30 hidden cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-md sm:inline-flex"
-              >
-                AI Systems & RAG
-              </button>
-              <Link
-                to="/gallery/world-of-cricket"
-                className="hover-fluid absolute bottom-4 left-2 z-30 hidden rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-md sm:inline-flex"
-              >
-                Flutter App Dev
-              </Link>
-            </div>
-
-            {/* Mobile-only identity pills under hero visual */}
-            <div className="mt-4 flex flex-wrap justify-center gap-2 sm:hidden">
-              <button
-                type="button"
-                onClick={() => scrollToTarget('#manifesto', { offset: -64 })}
-                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
-              >
-                AI / ML Engineer
-              </button>
-              <Link
-                to="/gallery/localcua"
-                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
-              >
-                Model Fine-Tuning
-              </Link>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('#orbital-ai', { offset: -64 })}
-                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
-              >
-                AI Systems &amp; RAG
-              </button>
-              <Link
-                to="/gallery/world-of-cricket"
-                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] text-[var(--fg)]"
-              >
-                Flutter App Dev
-              </Link>
-            </div>
-
-            <div className="mt-4 hidden self-end lg:block">
-              <RotatingBadge to="/gallery" />
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Bottom Live Kinetic Ticker Bar */}
-        <div className="marquee-wrap relative z-20 flex items-center justify-between border-t border-[var(--border)]/70 bg-[var(--bg-elevated)]/60 py-3">
-          <div className="flex-1 overflow-hidden">
-            <div className="marquee-track">
-              {[0, 1].map((dup) => (
-                <div key={dup} className="flex shrink-0 items-center gap-8 pr-8 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--fg-muted)]">
-                  {HERO_TICKER.map((item) => (
-                    <span key={`${dup}-${item}`} className="inline-flex items-center gap-8">
-                      <span className="transition-colors duration-200 hover:text-[#65AFFF]">{item}</span>
-                      <span className="text-[#65AFFF]">·</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => scrollToTarget('#manifesto', { offset: -64 })}
-            className="hover-text-shift hidden shrink-0 cursor-pointer items-center gap-1.5 border-l border-[var(--border)] px-5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg)] md:inline-flex"
+          {/* Minimal Centered Scroll Cue (fades out as soon as you start scrolling) */}
+          <motion.div
+            style={reduce ? undefined : { opacity: heroCueOpacity }}
+            className="absolute inset-x-0 bottom-7 z-30 flex justify-center will-change-transform"
           >
-            SCROLL <ArrowDown className="h-3.5 w-3.5 text-[#65AFFF]" />
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                const targetY = window.innerHeight * 0.72;
+                scrollToTarget(targetY, { duration: 1.0 });
+              }}
+              className="group inline-flex cursor-pointer flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+            >
+              <span>SCROLL</span>
+              <motion.span
+                animate={reduce ? undefined : { y: [0, 5, 0] }}
+                transition={
+                  reduce
+                    ? undefined
+                    : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                }
+                className="will-change-transform"
+              >
+                <ArrowDown className="h-3.5 w-3.5 text-[#7CC4FA]" />
+              </motion.span>
+            </button>
+          </motion.div>
         </div>
       </section>
 
-      {/* 2. EDITORIAL B&W ARCHITECTURAL PORTRAIT & MANIFESTO BAND */}
+      {/* 2. KINETIC EDITORIAL MANIFESTO WITH INLINE ANIMATED MEDIA REVEALS & SCROLL-REVEALED INFO */}
       <ScrollZoomSection
         id="manifesto"
         className="relative z-20 bg-[var(--bg-invert)] py-24 text-[var(--fg-invert)] md:py-36"
       >
         <div ref={manifestoRef} className="editorial-container">
-          <div className="mb-12 flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-[#65AFFF]">
-            <span>01 · WHO I AM</span>
+          <div className="mb-14 flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-[#7CC4FA]">
+            <span>01 · MANIFESTO</span>
             <span>AI ENGINEERING · APP DEVELOPMENT</span>
           </div>
 
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-            {/* Left: Kinetic Statement with Scroll-Driven Drift */}
-            <motion.div
-              style={reduce ? undefined : { x: manifestoTextX }}
-              className="will-change-transform lg:col-span-7"
-            >
-              <h2 className="space-y-1.5 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
-                <motion.div
-                  style={reduce ? undefined : { opacity: manifestoOpacity1 }}
-                  className="transition-colors duration-200 hover:text-[#65AFFF]"
-                >
-                  I FINE-TUNE
-                </motion.div>
+          {/* Full-Width Danilo-Style Kinetic Statement with Inline Animated Image Windows */}
+          <motion.div
+            style={reduce ? undefined : { x: manifestoTextX }}
+            className="will-change-transform"
+          >
+            <h2 className="space-y-2 font-display text-[clamp(2.3rem,6.8vw,6.2rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
+              <motion.div
+                style={reduce ? undefined : { opacity: manifestoOpacity1 }}
+                className="transition-colors duration-200 hover:text-[#7CC4FA]"
+              >
+                ROOTED IN SYSTEMS
+              </motion.div>
 
-                <motion.div
-                  style={reduce ? undefined : { opacity: manifestoOpacity2 }}
-                  className="flex items-center gap-4 transition-colors duration-200 hover:text-[#65AFFF] md:pl-[4vw]"
-                >
-                  <span className="hidden h-[0.95em] w-[1.35em] shrink-0 overflow-hidden rounded-lg border border-white/20 md:inline-flex">
-                    <img
-                      src="/portrait-bw.webp?v=4"
-                      alt=""
-                      aria-hidden="true"
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </span>
-                  <span>MODELS, ARCHITECT</span>
-                </motion.div>
+              <motion.div
+                style={reduce ? undefined : { opacity: manifestoOpacity2 }}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 md:pl-[7vw]"
+              >
+                <InlineRevealMedia frames={MANIFESTO_AI_FRAMES} from="left" intervalMs={1100} />
+                <span className="transition-colors duration-200 hover:text-[#7CC4FA]">
+                  FINE-TUNING AI
+                </span>
+              </motion.div>
 
-                <motion.div
-                  style={reduce ? undefined : { opacity: manifestoOpacity3 }}
-                  className="text-[#65AFFF]"
-                >
-                  AI SYSTEMS,
-                </motion.div>
+              <motion.div
+                style={reduce ? undefined : { opacity: manifestoOpacity3 }}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 md:pl-[2vw]"
+              >
+                <span className="transition-colors duration-200 hover:text-[#7CC4FA]">
+                  MODELS &amp; ARCHITECTING
+                </span>
+                <InlineRevealMedia frames={MANIFESTO_APP_FRAMES} from="right" intervalMs={1050} />
+              </motion.div>
 
-                <motion.div
-                  style={reduce ? undefined : { opacity: manifestoOpacity4 }}
-                  className="transition-colors duration-200 hover:text-[#65AFFF] md:pl-[3vw]"
-                >
-                  &amp; BUILD FLUTTER APPS.
-                </motion.div>
-              </h2>
+              <motion.div
+                style={reduce ? undefined : { opacity: manifestoOpacity4 }}
+                className="text-[#7CC4FA] md:pl-[5vw]"
+              >
+                FLUTTER APPS THAT SHIP.
+              </motion.div>
+            </h2>
+          </motion.div>
 
-              <SlideZoomReveal delay={0.24}>
-                <p className="mt-8 max-w-xl text-base leading-relaxed text-[#f5f5f5]/75 md:text-lg">
+          {/* Scroll-Revealed Bio, CTAs & Architectural Portrait */}
+          <div className="mt-20 grid grid-cols-1 items-center gap-12 border-t border-white/10 pt-14 lg:grid-cols-12 lg:gap-14">
+            <div className="space-y-6 lg:col-span-7">
+              <SlideZoomReveal delay={0.08}>
+                <p className="max-w-xl text-lg leading-relaxed text-[#f5f5f5]/90 md:text-xl">
+                  {PROFILE.bioLead}
+                </p>
+              </SlideZoomReveal>
+
+              <SlideZoomReveal delay={0.16}>
+                <p className="max-w-xl text-base leading-relaxed text-[#f5f5f5]/68 md:text-lg">
                   {PROFILE.bioSecondary}
                 </p>
               </SlideZoomReveal>
-            </motion.div>
 
-            {/* Right: Seamless 1:1 Architectural B&W Portrait + Framing Craft Badges */}
+              <SlideZoomReveal delay={0.22}>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <EditorialButton label="Explore 3D Gallery" to="/gallery" />
+                  <EditorialButton
+                    label="Get in Touch"
+                    onClick={() => scrollToTarget('bottom')}
+                  />
+                </div>
+              </SlideZoomReveal>
+            </div>
+
+            {/* Right: 3D Chrome Neural Core (revealed as you scroll into Manifesto) + Craft Badges */}
             <div className="relative lg:col-span-5">
               <motion.figure
                 style={reduce ? undefined : { y: portraitY, scale: portraitScale }}
-                className="group relative mx-auto w-full max-w-[440px] will-change-transform"
+                className="group relative mx-auto w-full max-w-[430px] will-change-transform"
               >
-                <div className="relative aspect-square overflow-hidden rounded-[22px] border border-white/15 bg-[#141517] shadow-2xl transition-colors duration-300 group-hover:border-[#65AFFF]/60">
-                  <img
-                    src="/portrait-bw.webp?v=4"
-                    alt="Muhammad Abu Huraira — Architectural Studio Portrait"
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+                <div className="relative flex aspect-square items-center justify-center">
+                  <Parallax3DObject
+                    src="/renders/chrome-neural-core.webp"
+                    alt="3D Liquid-Chrome Neural Core"
+                    scrollProgress={manifestoScroll}
+                    showRings={false}
+                    floatDistance={10}
+                    floatDuration={6}
+                    parallaxY={[12, -24]}
+                    parallaxRotate={[-6, 12]}
+                    parallaxScale={[0.94, 1.06]}
                   />
                 </div>
-                <figcaption className="mt-3 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5f5f5]/75">
+                <figcaption className="mt-2 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5f5f5]/75">
                   <span className="transition-colors duration-200 group-hover:text-white">{PROFILE.name}</span>
-                  <span className="text-[#65AFFF]">LAHORE · PKT</span>
+                  <span className="text-[#7CC4FA]">LAHORE · PKT</span>
                 </figcaption>
               </motion.figure>
 
               {/* Orbiting Craft Callouts around Portrait */}
               <motion.span
                 style={reduce ? undefined : { y: portraitPillLeftY }}
-                className="pointer-events-none absolute -left-3 top-8 hidden rounded-full border border-white/20 bg-[#1b1c1e]/90 px-3.5 py-1.5 font-mono text-[11px] text-[#f5f5f5] shadow-lg backdrop-blur-md will-change-transform sm:inline-flex"
+                className="pointer-events-none absolute -left-3 top-8 hidden rounded-full border border-white/20 bg-[#1b1c1e]/95 px-3.5 py-1.5 font-mono text-[11px] text-[#f5f5f5] shadow-md will-change-transform sm:inline-flex"
               >
                 AI / ML Engineer
               </motion.span>
               <motion.span
                 style={reduce ? undefined : { y: portraitPillRightY }}
-                className="pointer-events-none absolute -right-3 top-20 hidden rounded-full border border-[#65AFFF]/45 bg-[#1b1c1e]/90 px-3.5 py-1.5 font-mono text-[11px] text-[#65AFFF] shadow-lg backdrop-blur-md will-change-transform sm:inline-flex"
+                className="pointer-events-none absolute -right-3 top-20 hidden rounded-full border border-[#7CC4FA]/45 bg-[#1b1c1e]/95 px-3.5 py-1.5 font-mono text-[11px] text-[#7CC4FA] shadow-md will-change-transform sm:inline-flex"
               >
                 Fine-Tuning · LoRA &amp; GRPO
               </motion.span>
               <motion.span
                 style={reduce ? undefined : { y: portraitPillLeftY }}
-                className="pointer-events-none absolute -left-2 bottom-16 hidden rounded-full border border-[#65AFFF]/45 bg-[#1b1c1e]/90 px-3.5 py-1.5 font-mono text-[11px] text-[#65AFFF] shadow-lg backdrop-blur-md will-change-transform sm:inline-flex"
+                className="pointer-events-none absolute -left-2 bottom-16 hidden rounded-full border border-[#7CC4FA]/45 bg-[#1b1c1e]/95 px-3.5 py-1.5 font-mono text-[11px] text-[#7CC4FA] shadow-md will-change-transform sm:inline-flex"
               >
                 Flutter Developer
               </motion.span>
               <motion.span
                 style={reduce ? undefined : { y: portraitPillRightY }}
-                className="pointer-events-none absolute -right-2 bottom-12 hidden rounded-full border border-white/20 bg-[#1b1c1e]/90 px-3.5 py-1.5 font-mono text-[11px] text-[#f5f5f5] shadow-lg backdrop-blur-md will-change-transform sm:inline-flex"
+                className="pointer-events-none absolute -right-2 bottom-12 hidden rounded-full border border-white/20 bg-[#1b1c1e]/95 px-3.5 py-1.5 font-mono text-[11px] text-[#f5f5f5] shadow-md will-change-transform sm:inline-flex"
               >
                 AI Systems
               </motion.span>
@@ -954,7 +774,7 @@ export default function Home() {
               alt=""
               loading="lazy"
               decoding="async"
-              className="h-auto w-full object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.22)]"
+              className="h-auto w-full object-contain"
             />
           </motion.div>
 

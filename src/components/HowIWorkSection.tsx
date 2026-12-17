@@ -4,7 +4,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue
 } from 'framer-motion';
@@ -240,9 +239,8 @@ function MobileTiltCard({
     target: cardRef,
     offset: ['start end', 'center center']
   });
-  const smooth = useSpring(scrollYProgress, SCROLL_SPRING);
-  const rotateZ = useTransform(smooth, [0, 1], [index % 2 === 0 ? -2.2 : 2.2, 0]);
-  const scale = useTransform(smooth, [0, 1], [0.95, 1]);
+  const rotateZ = useTransform(scrollYProgress, [0, 1], [index % 2 === 0 ? -2.2 : 2.2, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
 
   return (
     <motion.div
@@ -266,10 +264,9 @@ export function HowIWorkSection() {
     offset: ['start start', 'end end']
   });
 
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING);
-  const barScaleX = useTransform(smoothProgress, [0, 1], [0.2, 1]);
+  const barScaleX = useTransform(scrollYProgress, [0, 1], [0.2, 1]);
 
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const next = Math.min(
       PROCESS_CHAPTERS.length - 1,
       Math.max(0, Math.round(latest * (PROCESS_CHAPTERS.length - 1)))
@@ -373,7 +370,7 @@ export function HowIWorkSection() {
                       chapter={chapter}
                       index={idx}
                       total={PROCESS_CHAPTERS.length}
-                      progress={smoothProgress}
+                      progress={scrollYProgress}
                     />
                   )
                 )}
