@@ -94,8 +94,8 @@ export default function Home() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawTiltY.set(nx * 14);
-    rawTiltX.set(-ny * 10);
+    rawTiltY.set(nx * 8);
+    rawTiltX.set(-ny * 5);
   };
 
   const handleHeroPointerLeave = () => {
@@ -138,16 +138,26 @@ export default function Home() {
     offset: ['start end', 'end end']
   });
 
-  // Sticky 210vh Hero Choreography:
-  // 0.00 -> 0.05: 3D Chrome Core alone in dead center
-  // 0.05 -> 0.52: Core glides smoothly to right-hand position while headline rises on the left
+  // Smooth spring-damped scroll progress for ultra-fluid 60/120fps hero choreography
+  const smoothHeroScroll = useSpring(heroScroll, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.18
+  });
+
+  // Sticky 210vh Editorial Portrait Hero Choreography:
+  // 0.00 -> 0.05: Centered monochrome portrait cutout overlapping giant "M. Abu Huraira" backdrop + floating pills
+  // 0.05 -> 0.52: Backdrop & pills fade out while portrait glides smoothly right and headline rises on the left
   // 0.52 -> 1.00: Balanced composition holds, then softly yields to Manifesto
-  const heroCoreX = useTransform(heroScroll, [0.04, 0.52], ['0vw', '24vw']);
-  const heroCoreScale = useTransform(heroScroll, [0.04, 0.52, 1], [1.08, 0.92, 0.86]);
-  const heroCoreRotate = useTransform(heroScroll, [0, 0.55, 1], [0, 10, 16]);
-  const heroTextOpacity = useTransform(heroScroll, [0.14, 0.46, 0.9, 1], [0, 1, 1, 0.4]);
-  const heroTextY = useTransform(heroScroll, [0.14, 0.48], [44, 0]);
-  const heroCueOpacity = useTransform(heroScroll, [0, 0.16], [1, 0]);
+  const heroPortraitX = useTransform(smoothHeroScroll, [0.04, 0.52], ['0vw', '22vw']);
+  const heroPortraitScale = useTransform(smoothHeroScroll, [0.04, 0.52, 1], [1.0, 0.94, 0.9]);
+  const heroBackdropOpacity = useTransform(smoothHeroScroll, [0.02, 0.24], [1, 0]);
+  const heroBackdropY = useTransform(smoothHeroScroll, [0, 0.3], [0, -36]);
+  const heroBackdropScale = useTransform(smoothHeroScroll, [0, 0.3], [1, 0.96]);
+
+  const heroTextOpacity = useTransform(smoothHeroScroll, [0.16, 0.46, 0.9, 1], [0, 1, 1, 0.4]);
+  const heroTextY = useTransform(smoothHeroScroll, [0.16, 0.48], [44, 0]);
+  const heroCueOpacity = useTransform(smoothHeroScroll, [0, 0.16], [1, 0]);
 
   const portraitY = useTransform(manifestoScroll, [0, 1], [32, -32]);
   const portraitScale = useTransform(manifestoScroll, [0, 0.5, 1], [0.96, 1.02, 0.99]);
@@ -182,9 +192,10 @@ export default function Home() {
 
   return (
     <main className="relative bg-[#65AFFF] text-[var(--fg)]">
-      {/* 1. DANILO-STYLE CENTERED 3D OBJECT HERO RUNWAY
-           Loads with ONLY the 3D Chrome Core dead center; wheel scrolling smoothly
-           glides it to its right-side position while revealing the headline on the left. */}
+      {/* 1. EDITORIAL PORTRAIT HERO RUNWAY
+           Loads with the background-removed monochrome portrait centered over giant "PORTFOLIO"
+           typography and floating editorial pills; scrolling smoothly glides the portrait right
+           while revealing the kinetic headline on the left. */}
       <section
         ref={heroRef}
         id="hero"
@@ -194,8 +205,78 @@ export default function Home() {
           reduce ? 'min-h-[100dvh]' : 'h-[210vh]'
         }`}
       >
-        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-center overflow-hidden pt-16">
+        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-center overflow-hidden pt-16 [contain:layout_style_paint]">
+          {/* Giant "M. Abu Huraira" Editorial Backdrop in Title Case (behind portrait, fades out on scroll) */}
+          <motion.div
+            aria-hidden="true"
+            style={
+              reduce
+                ? undefined
+                : {
+                    opacity: heroBackdropOpacity,
+                    y: heroBackdropY,
+                    scale: heroBackdropScale
+                  }
+            }
+            className="pointer-events-none absolute inset-x-0 top-[15%] z-[5] flex justify-center px-4 select-none will-change-transform md:top-[12%]"
+          >
+            <span className="whitespace-nowrap font-display text-[clamp(2.8rem,11vw,10.5rem)] font-bold leading-[0.88] tracking-[-0.04em] text-[var(--fg)]/[0.88]">
+              {PROFILE.shortName}
+            </span>
+          </motion.div>
+
           <div className="editorial-container relative flex h-full w-full items-center">
+            {/* Initial-state Editorial Meta: Bottom-Left Tagline + Right Stats (fade out on scroll) */}
+            {!reduce && (
+              <>
+                <motion.div
+                  style={{ opacity: heroBackdropOpacity }}
+                  className="pointer-events-none absolute bottom-12 left-0 z-20 hidden max-w-[270px] will-change-transform lg:block"
+                >
+                  <p className="font-display text-[1.15rem] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--fg)]">
+                    I fine-tune AI models.
+                    <span className="block font-normal text-[var(--fg-muted)]">
+                      I ship them in apps.
+                    </span>
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3 py-1 font-mono text-[10px] tracking-[0.04em] text-[var(--fg-muted)] shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span>{PROFILE.shortName} · open to AI / SWE roles</span>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  style={{ opacity: heroBackdropOpacity }}
+                  className="pointer-events-none absolute right-0 bottom-14 z-20 hidden flex-col items-end gap-5 text-right will-change-transform lg:flex"
+                >
+                  <div>
+                    <p className="font-display text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--fg)]">
+                      {PROJECTS.length}+
+                    </p>
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--fg-muted)]">
+                      SHIPPED SYSTEMS
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--fg)]">
+                      240
+                    </p>
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--fg-muted)]">
+                      DEFECTS AUDITED
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--fg)]">
+                      2
+                    </p>
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--fg-muted)]">
+                      INDUSTRY ROLES
+                    </p>
+                  </div>
+                </motion.div>
+              </>
+            )}
+
             {/* Left Headline: Hidden at scroll=0, glides cleanly into place as you scroll */}
             <motion.div
               style={reduce ? undefined : { opacity: heroTextOpacity, y: heroTextY }}
@@ -227,40 +308,67 @@ export default function Home() {
               </h1>
             </motion.div>
 
-            {/* Centered 3D Chrome Core: Starts dead center (x=0), glides smoothly to right on scroll */}
+            {/* Centered Cutout Portrait: Starts dead center overlapping "M. Abu Huraira", glides smoothly right on scroll */}
             <motion.div
               style={
                 reduce
                   ? undefined
                   : {
-                      x: heroCoreX,
-                      scale: heroCoreScale,
-                      rotate: heroCoreRotate
+                      x: heroPortraitX,
+                      scale: heroPortraitScale
                     }
               }
-              className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center will-change-transform"
+              className="pointer-events-none absolute inset-x-0 bottom-0 top-0 z-10 flex origin-bottom items-end justify-center will-change-transform"
             >
               <div
-                style={{ perspective: '1000px' }}
-                className="flex w-[min(74vw,430px)] items-center justify-center"
+                style={{ perspective: '1100px' }}
+                className="relative -mb-[3px] flex w-[min(86vw,540px)] items-end justify-center md:w-[min(56vw,560px)]"
               >
+                {/* Floating Editorial Pills around the portrait (fade out cleanly on scroll) */}
+                {!reduce && (
+                  <motion.div
+                    style={{ opacity: heroBackdropOpacity }}
+                    className="pointer-events-none absolute inset-0 z-20 hidden sm:block will-change-transform"
+                  >
+                    <div className="absolute top-[46%] left-[-8%] inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                      <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--fg)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--bg)]" />
+                      </span>
+                      <span>PyTorch → Flutter</span>
+                    </div>
+
+                    <div className="absolute top-[42%] right-[-10%] inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      <span>Shipping AI systems</span>
+                    </div>
+
+                    <div className="absolute right-[-4%] bottom-[16%] inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--fg)] shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                      <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#65AFFF]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#1b1c1e]" />
+                      </span>
+                      <span>FAST NUCES · CS &apos;26</span>
+                    </div>
+                  </motion.div>
+                )}
+
                 <motion.div
                   style={reduce ? undefined : { rotateX: tiltX, rotateY: tiltY }}
-                  className="w-full will-change-transform"
+                  className="w-full origin-bottom will-change-transform"
                 >
                   <motion.div
-                    initial={reduce ? false : { opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.85, delay: 0.95, ease: EASE_OUT }}
-                    className="w-full will-change-transform"
+                    initial={reduce ? false : { opacity: 0, y: 24, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.85, delay: 0.35, ease: EASE_OUT }}
+                    className="w-full origin-bottom will-change-transform"
                   >
-                    <Parallax3DObject
-                      src="/renders/chrome-neural-core.webp"
-                      alt="3D Liquid-Chrome Neural Core"
-                      showRings={false}
+                    <img
+                      src="/hero-portrait-cutout.webp?v=2"
+                      alt={`${PROFILE.name} — Monochrome Editorial Portrait`}
+                      width={828}
+                      height={916}
                       fetchPriority="high"
-                      floatDistance={10}
-                      floatDuration={6}
+                      decoding="async"
+                      className="mx-auto block h-auto max-h-[78dvh] w-full transform-gpu object-contain object-bottom select-none"
                     />
                   </motion.div>
                 </motion.div>
@@ -377,19 +485,24 @@ export default function Home() {
               </SlideZoomReveal>
             </div>
 
-            {/* Right: Seamless 1:1 Architectural B&W Portrait + Framing Craft Badges */}
+            {/* Right: Seamless 1:1 3D Chrome Neural Core Stage + Framing Craft Badges */}
             <div className="relative lg:col-span-5">
               <motion.figure
                 style={reduce ? undefined : { y: portraitY, scale: portraitScale }}
                 className="group relative mx-auto w-full max-w-[440px] will-change-transform"
               >
-                <div className="relative aspect-square overflow-hidden rounded-[22px] border border-white/15 bg-[#141517] shadow-2xl transition-colors duration-300 group-hover:border-[#7CC4FA]/60">
-                  <img
-                    src="/portrait-bw.webp?v=4"
-                    alt="Muhammad Abu Huraira - Architectural Studio Portrait"
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+                <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[22px] border border-white/15 bg-[radial-gradient(circle_at_50%_45%,rgba(101,175,255,0.14),rgba(20,21,23,1)_70%)] p-8 shadow-2xl transition-colors duration-300 group-hover:border-[#7CC4FA]/60">
+                  <Parallax3DObject
+                    src="/renders/chrome-neural-core.webp"
+                    alt="3D Liquid-Chrome Neural Core"
+                    scrollProgress={manifestoScroll}
+                    showRings={true}
+                    floatDistance={10}
+                    floatDuration={6}
+                    parallaxY={[18, -18]}
+                    parallaxRotate={[-6, 10]}
+                    parallaxScale={[0.96, 1.05]}
+                    className="h-full w-full"
                   />
                 </div>
                 <figcaption className="mt-3 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5f5f5]/75">
